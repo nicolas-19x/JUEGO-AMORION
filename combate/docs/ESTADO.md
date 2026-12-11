@@ -2,6 +2,12 @@
 
 Versión 0.6.0 · 28 de noviembre de 2026
 
+## Herramientas añadidas (después de la 0.6.0)
+
+Jolt Physics activado (pruebas: 2412 comprobaciones, 0 fallos) y addon Terrain3D incluido
+(carga bien y entra en el APK de Android con sus librerías arm64/arm32). Todavía **no se usa
+en el juego**: el APK no cambia de versión. Detalle y límites en `herramientas/LEEME.md`.
+
 ## Novedades de la 0.6.0
 
 **Nico, modelo 3D importado, sustituye a Luz como jugador** (`assets_src/nico.glb`).
