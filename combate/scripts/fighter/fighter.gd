@@ -580,24 +580,42 @@ func _check_collisions(motion: Vector3, _before: Vector3) -> void:
 			var rb := col as RigidBody3D
 			var spd := motion.length() / maxf(get_physics_process_delta_time(), 0.001)
 			rb.apply_impulse(-c.get_normal() * spd * rb.mass * 0.55 + Vector3.UP * spd * 0.4, c.get_position() - rb.global_position)
+			# salir despedido contra un objeto lo daña (y puede romperlo)
+			if state == "react" and spd > 2.0 and rb is Breakable:
+				(rb as Breakable).hit(spd * 2.2, -c.get_normal())
 		elif state == "react" and col is StaticBody3D and (col as Node).is_in_group("wall"):
 			var spd := motion.length() / maxf(get_physics_process_delta_time(), 0.001)
 			var nm: String = move.get("name", "")
 			if spd > 2.2 and nm in ["stagger", "launch"] and move_t < 0.5:
-				# golpe contra la pared: la víctima queda apoyada de espaldas
-				var n := c.get_normal()
-				yaw = atan2(n.x, n.z)
-				rotation.y = yaw
-				start_reaction("wall_splat", null, 1.0, 1.0)
-				move_basis = global_transform.basis
-				freeze = 0.09
-				freeze_dir = -n
-				# la cabeza golpea la pared y rebota hacia delante
-				_phys_add("head_rot", Vector3(240, 0, randf_range(-40, 40)))
-				_phys_add("chest_rot", Vector3(90, 0, 0))
-				tone = 0.25
-				wall_impact.emit(self, c.get_position() + Vector3.UP * 1.1, spd)
+				_wall_splat(c.get_normal(), c.get_position(), spd)
 				return
+	# con Jolt la cápsula (r 0,26) puede quedarse a milímetros del muro sin
+	# contacto, frenada por el límite de la arena: cuenta igual como choque
+	if state == "react" and move_t < 0.5 and move.get("name", "") in ["stagger", "launch"]:
+		var spd := motion.length() / maxf(get_physics_process_delta_time(), 0.001)
+		var lim := Arena.HALF - 0.3
+		var n := Vector3.ZERO
+		if absf(global_position.x) > lim and motion.x * global_position.x > 0.0:
+			n = Vector3(-signf(global_position.x), 0, 0)
+		elif absf(global_position.z) > lim and motion.z * global_position.z > 0.0:
+			n = Vector3(0, 0, -signf(global_position.z))
+		if n != Vector3.ZERO and spd > 2.2:
+			_wall_splat(n, global_position - n * 0.26, spd)
+
+
+func _wall_splat(n: Vector3, point: Vector3, spd: float) -> void:
+	# golpe contra la pared: la víctima queda apoyada de espaldas
+	yaw = atan2(n.x, n.z)
+	rotation.y = yaw
+	start_reaction("wall_splat", null, 1.0, 1.0)
+	move_basis = global_transform.basis
+	freeze = 0.09
+	freeze_dir = -n
+	# la cabeza golpea la pared y rebota hacia delante
+	_phys_add("head_rot", Vector3(240, 0, randf_range(-40, 40)))
+	_phys_add("chest_rot", Vector3(90, 0, 0))
+	tone = 0.25
+	wall_impact.emit(self, point + Vector3.UP * 1.1, spd)
 
 
 # ---------------------------------------------------------------------------

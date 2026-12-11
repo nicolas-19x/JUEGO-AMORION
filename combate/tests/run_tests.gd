@@ -46,6 +46,8 @@ func _process(_d: float) -> bool:
 	test_model()
 	print("== Audio (ElevenLabs)")
 	test_audio()
+	print("== Objetos rompibles (Blender + Jolt)")
+	test_props()
 	print("== Combate completo (IA contra jugador guionizado)")
 	for lvl in 3:
 		test_full_fight(lvl)
@@ -289,7 +291,8 @@ func test_new() -> void:
 	p.ctrl.move = Vector3.ZERO
 	_place(p, f, 1.4)
 	ok(p._choose("punch", false) == "jab", "a media distancia: jab")
-	# empujón contra la pared
+	# empujón contra la pared (azar fijo: la física secundaria usa randf)
+	seed(7)
 	p.reset(Vector3(0, 0, -2.6), Vector3(0, 0, -5))
 	f.reset(Vector3(0, 0, -3.45), Vector3(0, 0, 0))
 	main._hit_log.clear()
@@ -595,3 +598,58 @@ func test_audio() -> void:
 	var b2: bool = sfx.voice("player", "pain", -80.0, 5.0)
 	var c: bool = sfx.voice("foe", "pain", -80.0, 5.0)
 	ok(a and not b2 and c, "un hablante no se pisa a sí mismo, pero sí al otro")
+
+
+func test_props() -> void:
+	var arena: Arena = main.arena
+	var kinds := {}
+	for rb in arena.props:
+		if rb is Breakable:
+			kinds[(rb as Breakable).kind] = int(kinds.get((rb as Breakable).kind, 0)) + 1
+	ok(kinds.get("crate", 0) >= 3 and kinds.get("jar", 0) >= 2 and kinds.has("barrel") and kinds.has("bucket"),
+		"el escenario tiene cajas, tinajas, barriles y cubos: %s" % str(kinds))
+	var crate: Breakable = null
+	var jar: Breakable = null
+	var barrel: Breakable = null
+	for rb in arena.props:
+		var b := rb as Breakable
+		if b.kind == "crate" and crate == null and b.home.origin.y < 0.1:
+			crate = b
+		elif b.kind == "jar" and jar == null:
+			jar = b
+		elif b.kind == "barrel" and barrel == null:
+			barrel = b
+	var mi := crate.find_children("*", "MeshInstance3D", true, false)
+	ok(mi.size() > 0 and (mi[0] as MeshInstance3D).mesh.get_aabb().size.x > 0.5, "la caja usa la malla de Blender (0,55 m)")
+	ok(crate.get_child_count() >= 2 and crate.find_children("*", "CollisionShape3D", true, false)[0].shape is BoxShape3D,
+		"forma de colisión primitiva (caja), nunca trimesh")
+	# un golpe flojo no la rompe; uno fuerte sí
+	var before: int = main.props_broken
+	crate.hit(2.0, Vector3.RIGHT)
+	ok(not crate.is_broken, "un toque no rompe la caja")
+	main._crush_props(crate.global_position, 0.3, 14.0)
+	ok(crate.is_broken, "caer encima rompe la caja")
+	ok(main.props_broken >= before + 1, "la rotura avisa al juego (sonido, polvo, vibración)")
+	ok(crate._debris.size() == 7, "la caja suelta 7 tablas")
+	ok(not crate._visual.visible, "la caja intacta desaparece al romperse")
+	ok(crate._debris[0].linear_velocity.length() > 1.5, "las tablas salen despedidas (Jolt las mueve después)")
+	jar.hit(20.0, Vector3.FORWARD)
+	ok(jar.is_broken and jar._debris.size() == 8, "la tinaja se hace 8 tiestos")
+	barrel.hit(40.0, Vector3.FORWARD)
+	ok(not barrel.is_broken, "el barril no se rompe: rueda")
+	# los tiestos no chocan con los luchadores (capa 8)
+	ok(jar._debris[0].collision_layer == 8 and (main.player.collision_mask & 8) == 0, "los restos no estorban a los luchadores")
+	arena.reset_props()
+	ok(not crate.is_broken and crate._visual.visible and crate._debris.is_empty() and crate.global_transform.origin.distance_to(crate.home.origin) < 0.01,
+		"reiniciar el asalto deja la caja intacta en su sitio")
+	# el luchador que sale despedido contra una caja la daña
+	var f: Fighter = main.foe
+	var hp0 := crate.hp
+	f.reset(crate.global_position + Vector3(-0.9, 0, 0), Vector3(1, 0, 0))
+	f.start_reaction("stagger", null, 1.0, 1.0)
+	f.move_basis = Basis(Vector3.UP, PI * 0.5)
+	for i in 30:
+		main.sim_step(1.0 / 60.0)
+	ok(crate.hp < hp0 or crate.is_broken or crate.global_position.distance_to(crate.home.origin) > 0.05, "un cuerpo que sale despedido golpea la caja")
+	arena.reset_props()
+

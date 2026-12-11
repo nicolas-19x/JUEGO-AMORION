@@ -20,6 +20,8 @@ const BANKS := {
 const SYN_BANKS := {
 	"syn_hit_l": ["hit_l", 4], "syn_hit_m": ["hit_m", 3], "syn_hit_h": ["hit_h", 3],
 	"syn_block": ["block", 3], "syn_wet": ["wet", 3],
+	# rotura de objetos (tools/gen_smash.py)
+	"smash_wood": ["smash_wood", 3], "smash_clay": ["smash_clay", 3], "thud": ["thud", 2],
 }
 const SYN_ONE := {"syn_parry": "parry", "syn_fall": "fall", "syn_wall": "wall", "syn_ko": "ko"}
 

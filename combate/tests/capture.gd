@@ -109,6 +109,36 @@ func _process(_delta: float) -> bool:
 					_shot("seq_%s_%02d" % [args[2], (frame - 4) / every])
 				if frame >= 4 + every * 16:
 					return true
+		"props":
+			# patada frontal que lanza al rival contra las cajas: <ángulo> <cada>
+			if frame == 3:
+				main.start_fight()
+				main.phase = "fight"
+				main.scripted = true
+				main.set_physics_process(false)
+				main.touch.visible = false
+				main.hud.visible = false
+				main._hint.visible = false
+				main._banner.visible = false
+				main.player.reset(Vector3(2.0, 0, -1.25), Vector3(5, 0, -1.25))
+				main.foe.reset(Vector3(2.85, 0, -1.25), Vector3(0, 0, -1.25))
+				for i in 10:
+					main.sim_step(1.0 / 60.0)
+				main.player.start_move(args[4] if args.size() > 4 else "push_kick")
+				main.player.charging = false
+			if frame > 3:
+				main.sim_step(1.0 / 60.0)
+				var ang := float(args[2]) if args.size() > 2 else 60.0
+				var c := Vector3(3.0, 0.8, -1.25)
+				var cam: Camera3D = main.cam
+				cam.global_position = c + Basis(Vector3.UP, deg_to_rad(ang)) * Vector3(0, 0.6, 3.4)
+				cam.look_at(c, Vector3.UP)
+				cam.fov = 50
+				var every := int(args[3]) if args.size() > 3 else 4
+				if (frame - 4) % every == 0 and frame < 4 + every * 16:
+					_shot("props_%02d" % ((frame - 4) / every))
+				if frame >= 4 + every * 16:
+					return true
 		"pause":
 			if frame == 3:
 				main.start_fight()

@@ -307,22 +307,26 @@ func _tree(pos: Vector3) -> void:
 
 
 func _props() -> void:
-	var crate_m := _mat(Color(0.55, 0.38, 0.24), 0.85)
-	var jar_m := _mat(Color(0.62, 0.32, 0.2), 0.5)
-	for d in [[Vector3(3.75, 0, -1.4), 0.55], [Vector3(3.8, 0, -0.75), 0.48], [Vector3(3.75, 0.55, -1.25), 0.42],
-			[Vector3(-3.8, 0, -2.6), 0.5], [Vector3(1.8, 0, 3.85), 0.5]]:
-		var s: float = d[1]
-		props.append(_rigid(_box_mesh(Vector3.ONE * s), BoxShape3D.new(), Vector3.ONE * s, d[0] + Vector3(0, s * 0.5, 0), crate_m, 9.0 * s))
-	for pos: Vector3 in [Vector3(-1.2, 0, -4.15), Vector3(3.9, 0, 3.1), Vector3(-3.95, 0, 0.9)]:
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.16
-		cm.bottom_radius = 0.2
-		cm.height = 0.6
-		cm.radial_segments = 14
-		var cs := CylinderShape3D.new()
-		cs.radius = 0.2
-		cs.height = 0.6
-		props.append(_rigid(cm, cs, Vector3.ZERO, pos + Vector3(0, 0.3, 0), jar_m, 6.0))
+	# objetos hechos en Blender (tools/blender/props.py), rompibles con Jolt
+	var layout := [
+		["crate", Vector3(3.75, 0, -1.4), 0.2], ["crate", Vector3(3.85, 0, -0.75), -0.3],
+		["crate", Vector3(3.78, 0.56, -1.2), 0.5], ["barrel", Vector3(3.85, 0, 3.0), 0.0],
+		["jar", Vector3(-1.2, 0, -4.1), 0.0], ["jar", Vector3(-1.8, 0, -4.15), 1.0],
+		["crate", Vector3(-3.8, 0, -2.6), 0.1], ["bucket", Vector3(-3.85, 0, -1.9), 0.0],
+		["jar", Vector3(-3.95, 0, 0.9), 0.4], ["crate", Vector3(1.8, 0, 3.85), -0.15],
+		["barrel", Vector3(2.55, 0, 3.9), 0.0],
+	]
+	_spawn_props(layout)
+
+
+func _spawn_props(layout: Array) -> void:
+	var i := 0
+	for d in layout:
+		var b := Breakable.new()
+		b.setup(d[0], Transform3D(Basis(Vector3.UP, d[2]), d[1]), 7 + i)
+		add_child(b)
+		props.append(b)
+		i += 1
 
 
 func _box_mesh(s: Vector3) -> BoxMesh:
@@ -358,9 +362,12 @@ func _rigid(mesh: Mesh, shape: Shape3D, size: Vector3, pos: Vector3, mat: Materi
 
 func reset_props() -> void:
 	for rb in props:
-		rb.linear_velocity = Vector3.ZERO
-		rb.angular_velocity = Vector3.ZERO
-		rb.global_transform = rb.get_meta("home")
+		if rb is Breakable:
+			(rb as Breakable).reset()
+		else:
+			rb.linear_velocity = Vector3.ZERO
+			rb.angular_velocity = Vector3.ZERO
+			rb.global_transform = rb.get_meta("home")
 
 
 func _skyline() -> void:

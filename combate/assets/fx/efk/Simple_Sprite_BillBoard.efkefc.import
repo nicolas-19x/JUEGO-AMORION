@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://lk030jp6vrt"
+path="res://.godot/imported/Simple_Sprite_BillBoard.efkefc-e3038b3b310d40d07cbf5f8ac5ac383c.res"
+
+[deps]
+
+source_file="res://assets/fx/efk/Simple_Sprite_BillBoard.efkefc"
+dest_files=["res://.godot/imported/Simple_Sprite_BillBoard.efkefc-e3038b3b310d40d07cbf5f8ac5ac383c.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

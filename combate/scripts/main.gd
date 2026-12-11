@@ -80,6 +80,7 @@ func _ready() -> void:
 	arena = Arena.new()
 	world.add_child(arena)
 	arena.build()
+	_hook_props()
 	player = Fighter.new()
 	player.name = "Nico"
 	world.add_child(player)
@@ -142,6 +143,7 @@ func _physics_process(delta: float) -> void:
 
 
 ## Un paso completo de simulación (lo usan también las pruebas automáticas).
+var props_broken := 0          # objetos rotos (pruebas y estadísticas)
 var scripted := false  # pruebas: las entradas las pone el guion
 
 
@@ -584,6 +586,8 @@ func _events(f: Fighter) -> void:
 			fx.dust(f.rig.points.hips, 14, 1.4)
 			cam.add_trauma(0.22)
 			Haptics.play("fall", f == player)
+			# caer encima de una caja o una tinaja la revienta
+			_crush_props(f.rig.points.hips, 1.0, 12.0)
 	f.set_meta("prev_t", f.move_t)
 
 
@@ -671,6 +675,38 @@ func _on_wall(f: Fighter, point: Vector3, strength: float) -> void:
 		var dd := rb.global_position.distance_to(f.global_position)
 		if dd < 2.2:
 			rb.apply_central_impulse((rb.global_position - f.global_position).normalized() * strength * 3.0 + Vector3.UP * 2.0)
+	_crush_props(point, 1.5, 6.0 + strength * 2.0)
+
+
+# ---------------------------------------------------------------------------
+# Objetos rompibles del escenario
+# ---------------------------------------------------------------------------
+
+func _hook_props() -> void:
+	for rb in arena.props:
+		if rb is Breakable and not (rb as Breakable).broken.is_connected(_on_prop_broken):
+			(rb as Breakable).broken.connect(_on_prop_broken)
+
+
+func _crush_props(at: Vector3, radius: float, force: float) -> void:
+	for rb in arena.props:
+		if not rb is Breakable:
+			continue
+		var b := rb as Breakable
+		var to := b.global_position - Vector3(at.x, 0, at.z)
+		to.y = 0
+		var d := to.length()
+		if d < radius:
+			b.hit(force * (1.0 - d / radius * 0.5), to if d > 0.01 else Vector3.RIGHT)
+
+
+func _on_prop_broken(prop: Breakable, at: Vector3) -> void:
+	props_broken += 1
+	Sfx.play("smash_clay" if prop.kind == "jar" else "smash_wood", -1.0, 1.0, 0.08)
+	Sfx.play("thud", -8.0)
+	fx.dust(at, 18, 1.3)
+	cam.add_trauma(0.18)
+	Haptics.play("block", true)
 
 
 func _on_ko(who: Fighter) -> void:

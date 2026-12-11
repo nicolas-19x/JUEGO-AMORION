@@ -27,6 +27,7 @@ func _ready() -> void:
 
 func _sparks(point: Vector3, dir: Vector3, n: int, color: Color, speed: float, life := 0.28) -> void:
 	var p := CPUParticles3D.new()
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # sin discos de sombra
 	add_child(p)
 	p.global_position = point
 	p.one_shot = true
@@ -87,8 +88,9 @@ func impact(point: Vector3, dir: Vector3, level: int, kind: String) -> void:
 				_billboard(point, 0.16 + level * 0.03, Color(1.0, 0.5, 0.3, 0.35), 0.07, true, 2.0)
 
 
-func dust(point: Vector3, amount: int, scale := 1.0) -> void:
+func dust(point: Vector3, amount: int, scale := 1.0, tint := Color(0.8, 0.73, 0.66)) -> void:
 	var p := CPUParticles3D.new()
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(p)
 	p.global_position = point
 	p.one_shot = true
@@ -97,12 +99,15 @@ func dust(point: Vector3, amount: int, scale := 1.0) -> void:
 	p.lifetime = 0.9
 	var mesh := QuadMesh.new()
 	mesh.size = Vector2(0.25, 0.25) * scale
+	# color fijo en el material (en Compatibility el color por vértice de las
+	# partículas salía casi negro: bolas oscuras); el desvanecido va por tamaño
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	m.vertex_color_use_as_albedo = true
+	m.albedo_color = Color(tint.r, tint.g, tint.b, 0.32)
 	m.albedo_texture = _soft_tex()
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	mesh.material = m
 	p.mesh = mesh
 	p.direction = Vector3.UP
@@ -114,10 +119,11 @@ func dust(point: Vector3, amount: int, scale := 1.0) -> void:
 	p.damping_max = 3.0
 	p.scale_amount_min = 0.7
 	p.scale_amount_max = 1.8
-	var g := Gradient.new()
-	g.set_color(0, Color(0.75, 0.68, 0.62, 0.45))
-	g.set_color(1, Color(0.75, 0.68, 0.62, 0.0))
-	p.color_ramp = g
+	var c := Curve.new()
+	c.add_point(Vector2(0.0, 0.5))
+	c.add_point(Vector2(0.25, 1.0))
+	c.add_point(Vector2(1.0, 0.0))
+	p.scale_amount_curve = c
 	p.emitting = true
 	_live.append({"node": p, "t": 0.0, "life": 1.2})
 
@@ -287,6 +293,7 @@ func _burst(point: Vector3, dir: Vector3, n: int, speed: float, spread: float, s
 	if low_quality:
 		n = maxi(3, n / 2)
 	var p := CPUParticles3D.new()
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # sin discos de sombra
 	add_child(p)
 	p.global_position = point
 	p.one_shot = true

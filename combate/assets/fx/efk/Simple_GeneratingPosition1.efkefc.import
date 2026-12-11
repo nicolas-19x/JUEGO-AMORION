@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://dnm5v2fclcxpr"
+path="res://.godot/imported/Simple_GeneratingPosition1.efkefc-fa9ca278a3210c9004fb6f60144269a4.res"
+
+[deps]
+
+source_file="res://assets/fx/efk/Simple_GeneratingPosition1.efkefc"
+dest_files=["res://.godot/imported/Simple_GeneratingPosition1.efkefc-fa9ca278a3210c9004fb6f60144269a4.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true
