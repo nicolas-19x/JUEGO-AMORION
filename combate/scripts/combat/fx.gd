@@ -13,6 +13,12 @@ var _stain_mats: Array[StandardMaterial3D] = []
 var _drops: Array = []
 static var MAX_STAINS := 90
 static var low_quality := false
+## Onda expansiva de Effekseer (assets/fx/efk/Simple_Ring_Shape1, de las
+## muestras oficiales). Sin pantalla (pruebas headless) no se crea.
+static var efk_enabled := ClassDB.class_exists("EffekseerEmitter3D") and DisplayServer.get_name() != "headless"
+const RING_EFFECT := "res://assets/fx/efk/Simple_Ring_Shape1.efkefc"
+var _ring_fx: Resource
+var shockwaves := 0          # contador (pruebas)
 var _pools := {}
 
 
@@ -71,6 +77,33 @@ func _billboard(point: Vector3, size: float, color: Color, life: float, ring: bo
 	_live.append({"node": mi, "t": 0.0, "life": life, "bb": true, "size": size, "grow": grow, "mat": m, "color": color})
 
 
+## Anillo que se expande desde `point`, en el plano perpendicular a `normal`.
+## size ≈ diámetro final en metros.
+func shockwave(point: Vector3, normal: Vector3, size: float, color: Color, dur := 0.42, speed := 2.4) -> void:
+	shockwaves += 1
+	if not efk_enabled or (low_quality and size < 1.0):
+		return
+	if _ring_fx == null:
+		_ring_fx = load(RING_EFFECT)
+	var e: Node3D = ClassDB.instantiate("EffekseerEmitter3D")
+	e.set("effect", _ring_fx)
+	e.set("autofree", true)
+	e.set("speed", speed)
+	e.set("color", color)
+	add_child(e)
+	var y := normal.normalized()
+	var x := y.cross(Vector3.FORWARD if absf(y.z) < 0.9 else Vector3.RIGHT).normalized()
+	var b := Basis(x, y, x.cross(y))
+	# el anillo de la muestra mide ~3,7 m a escala 1
+	var s0 := size / 3.7 * 0.25
+	var s1 := size / 3.7
+	e.global_transform = Transform3D(b.scaled(Vector3.ONE * s0), point)
+	e.call("play")
+	var tw := e.create_tween()
+	tw.tween_method(func(k: float): e.basis = b.scaled(Vector3.ONE * lerpf(s0, s1, k)), 0.0, 1.0, dur) \
+		.set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+
+
 func impact(point: Vector3, dir: Vector3, level: int, kind: String) -> void:
 	match kind:
 		"block":
@@ -86,6 +119,8 @@ func impact(point: Vector3, dir: Vector3, level: int, kind: String) -> void:
 			_billboard(point, 0.12 + level * 0.05, Color(1.0, 0.55, 0.35, 0.6), 0.05 + level * 0.012, false, 1.5)
 			if level >= 3:
 				_billboard(point, 0.16 + level * 0.03, Color(1.0, 0.5, 0.3, 0.35), 0.07, true, 2.0)
+				# golpe fuerte: onda de choque en el punto de impacto, de cara al golpe
+				shockwave(point, dir, 0.3 + level * 0.1, Color(1.0, 0.93, 0.84, 0.45), 0.22, 4.5)
 
 
 func dust(point: Vector3, amount: int, scale := 1.0, tint := Color(0.8, 0.73, 0.66)) -> void:

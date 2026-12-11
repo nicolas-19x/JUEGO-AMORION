@@ -590,6 +590,8 @@ func _events(f: Fighter) -> void:
 			Haptics.play("fall", f == player)
 			# caer encima de una caja o una tinaja la revienta
 			_crush_props(f.rig.points.hips, 1.0, 12.0)
+			var hp: Vector3 = f.rig.points.hips
+			fx.shockwave(Vector3(hp.x, 0.03, hp.z), Vector3.UP, 1.7, _dust_color() * Color(1, 1, 1, 0.6), 0.4, 3.0)
 	f.set_meta("prev_t", f.move_t)
 
 
@@ -670,6 +672,8 @@ func _on_wall(f: Fighter, point: Vector3, strength: float) -> void:
 		fx.wall_stain(point + Vector3.DOWN * 0.15, f.global_transform.basis.z, (0.4 + f.bleed * 0.8) * (0.5 if FighterRig.blood_mode == 1 else 1.0))
 		f.bleed = minf(1.0, f.bleed + 0.25)
 	fx.impact(point, Vector3.UP, 3, "hit")
+	var wn := Vector3(-signf(point.x), 0, 0) if absf(point.x) > absf(point.z) else Vector3(0, 0, -signf(point.z))
+	fx.shockwave(point - wn * 0.05, wn, 1.2, Color(1.0, 0.92, 0.82, 0.6), 0.35, 3.2)
 	cam.add_trauma(0.55)
 	cam.kick_fov(5.0)
 	Haptics.play("wall", f == player)
@@ -683,6 +687,11 @@ func _on_wall(f: Fighter, point: Vector3, strength: float) -> void:
 # ---------------------------------------------------------------------------
 # Objetos rompibles del escenario
 # ---------------------------------------------------------------------------
+
+## Color del polvo según el suelo del escenario.
+func _dust_color() -> Color:
+	return Color(0.85, 0.72, 0.56) if stage == "cantera" else Color(0.8, 0.73, 0.66)
+
 
 func _hook_props() -> void:
 	for rb in arena.props:
@@ -706,7 +715,8 @@ func _on_prop_broken(prop: Breakable, at: Vector3) -> void:
 	props_broken += 1
 	Sfx.play("smash_clay" if prop.kind == "jar" else "smash_wood", -1.0, 1.0, 0.08)
 	Sfx.play("thud", -8.0)
-	fx.dust(at, 18, 1.3)
+	fx.dust(at, 18, 1.3, _dust_color())
+	fx.shockwave(Vector3(at.x, 0.03, at.z), Vector3.UP, 1.1, _dust_color() * Color(1, 1, 1, 0.55), 0.35, 3.2)
 	cam.add_trauma(0.18)
 	Haptics.play("block", true)
 
@@ -721,6 +731,7 @@ func _on_ko(who: Fighter) -> void:
 	Sfx.set_music("off", 1.2)
 	cam.cinematic(who)
 	Haptics.play("ko", who == player)
+	fx.shockwave(Vector3(who.global_position.x, 0.04, who.global_position.z), Vector3.UP, 3.2, Color(1.0, 0.8, 0.6, 0.85), 0.9, 1.6)
 	touch.enabled = false
 	touch.release_all()
 	_attack_held = false

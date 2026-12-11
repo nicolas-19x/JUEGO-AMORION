@@ -627,11 +627,14 @@ func test_props() -> void:
 		"forma de colisión primitiva (caja), nunca trimesh")
 	# un golpe flojo no la rompe; uno fuerte sí
 	var before: int = main.props_broken
+	var waves: int = main.fx.shockwaves
 	crate.hit(2.0, Vector3.RIGHT)
 	ok(not crate.is_broken, "un toque no rompe la caja")
 	main._crush_props(crate.global_position, 0.3, 14.0)
 	ok(crate.is_broken, "caer encima rompe la caja")
 	ok(main.props_broken >= before + 1, "la rotura avisa al juego (sonido, polvo, vibración)")
+	ok(main.fx.shockwaves > waves, "la rotura lanza la onda expansiva (Effekseer)")
+	ok(ResourceLoader.exists(ImpactFx.RING_EFFECT) and ClassDB.class_exists("EffekseerEmitter3D"), "el efecto de Effekseer está importado y el plugin cargado")
 	ok(crate._debris.size() == 7, "la caja suelta 7 tablas")
 	ok(not crate._visual.visible, "la caja intacta desaparece al romperse")
 	ok(crate._debris[0].linear_velocity.length() > 1.5, "las tablas salen despedidas (Jolt las mueve después)")
