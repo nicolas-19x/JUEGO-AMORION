@@ -21,6 +21,7 @@ func _initialize() -> void:
 		mode = args[1]
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
+	# escenario: variable de entorno STAGE=cantera (sin tocar las preferencias guardadas)
 
 
 func _shot(name: String) -> void:
@@ -31,6 +32,8 @@ func _shot(name: String) -> void:
 
 func _process(_delta: float) -> bool:
 	frame += 1
+	if frame == 2 and OS.get_environment("STAGE") != "":
+		main.set_stage(OS.get_environment("STAGE"))
 	match mode:
 		"menu":
 			if frame == 90:
@@ -149,6 +152,30 @@ func _process(_delta: float) -> bool:
 			if frame == 36:
 				_shot("pause")
 				return true
+		"stage":
+			# vistas del escenario: <ángulo> <distancia> <altura>
+			if frame == 3:
+				main.start_fight()
+				main.paused = true
+				main.touch.visible = false
+				main.hud.visible = false
+				main._hint.modulate.a = 0.0
+				main._banner.modulate.a = 0.0
+				main.player.reset(Vector3(0, 0, 0.9), Vector3(0, 0, -1))
+				main.foe.reset(Vector3(0, 0, -0.9), Vector3(0, 0, 1))
+			if frame >= 4:
+				for f in [main.player, main.foe]:
+					f._update_rig(0.016)
+				var ang := float(args[2]) if args.size() > 2 else 0.0
+				var dist := float(args[3]) if args.size() > 3 else 5.0
+				var hgt := float(args[4]) if args.size() > 4 else 1.8
+				var cam: Camera3D = main.cam
+				cam.global_position = Basis(Vector3.UP, deg_to_rad(ang)) * Vector3(0, hgt, dist)
+				cam.look_at(Vector3(0, 1.0, 0), Vector3.UP)
+				cam.fov = 55
+				if frame == 40:
+					_shot("stage_%s_%s" % [OS.get_environment("STAGE"), args[2] if args.size() > 2 else "0"])
+					return true
 		"art":
 			# retrato: ambos luchadores, sin interfaz, desde varios ángulos
 			if frame == 3:

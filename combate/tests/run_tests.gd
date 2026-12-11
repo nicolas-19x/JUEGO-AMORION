@@ -48,6 +48,8 @@ func _process(_d: float) -> bool:
 	test_audio()
 	print("== Objetos rompibles (Blender + Jolt)")
 	test_props()
+	print("== Escenario La Cantera (Terrain3D)")
+	test_stage()
 	print("== Combate completo (IA contra jugador guionizado)")
 	for lvl in 3:
 		test_full_fight(lvl)
@@ -653,3 +655,43 @@ func test_props() -> void:
 	ok(crate.hp < hp0 or crate.is_broken or crate.global_position.distance_to(crate.home.origin) > 0.05, "un cuerpo que sale despedido golpea la caja")
 	arena.reset_props()
 
+
+
+func test_stage() -> void:
+	var before_stage: String = main.stage
+	main.set_stage("cantera")
+	var arena: Arena = main.arena
+	ok(arena.stage == "cantera" and arena.get_script().resource_path.ends_with("cantera.gd"), "el menú cambia a La Cantera")
+	ok(ClassDB.class_exists("Terrain3D") and arena.get("terrain") != null, "la cantera usa Terrain3D")
+	if arena.get("terrain") != null:
+		var t: Node = arena.get("terrain")
+		ok(absf(float(t.get("data").call("get_height", Vector3(0, 0, 0)))) < 0.01, "el centro del terreno es llano (altura 0)")
+		ok(float(t.get("data").call("get_height", Vector3(0, 0, -30))) > 6.0, "las paredes de la cantera suben en bancales")
+	ok(not Arena.planter and Arena.constrain(Arena.TREE, 0.3).distance_to(Arena.TREE) < 0.01, "en la cantera no hay jardinera")
+	var walls := 0
+	for n in arena.get_children():
+		if n is StaticBody3D and n.is_in_group("wall"):
+			walls += 1
+	ok(walls == 4, "cuatro paredes invisibles en el borde (%d)" % walls)
+	ok(arena.props.size() >= 8, "la cantera tiene sus objetos rompibles")
+	var hooked := true
+	for rb in arena.props:
+		hooked = hooked and (rb as Breakable).broken.is_connected(main._on_prop_broken)
+	ok(hooked, "los objetos de la cantera avisan al juego al romperse")
+	# empujón contra la pared también en la cantera
+	main.start_fight()
+	main.phase = "fight"
+	main.scripted = true
+	var p: Fighter = main.player
+	var f: Fighter = main.foe
+	p.reset(Vector3(0, 0, -2.6), Vector3(0, 0, -5))
+	f.reset(Vector3(0, 0, -3.45), Vector3(0, 0, 0))
+	p.start_move("shove")
+	var splat := false
+	for i in 60:
+		main.sim_step(1.0 / 60.0)
+		splat = splat or f.move.get("name", "") == "wall_splat"
+	ok(splat, "en la cantera el empujón también estampa contra la pared de roca")
+	main.set_stage("patio")
+	ok(main.arena.stage == "patio" and Arena.planter, "se puede volver a la azotea")
+	main.set_stage(before_stage)

@@ -8,13 +8,28 @@ const HALF := 4.6
 const TREE := Vector3(-3.55, 0, 3.55)
 const PLANTER_HALF := 0.65
 
+const STAGES := ["patio", "cantera"]
+const STAGE_NAMES := {"patio": "Azotea del Farol", "cantera": "La Cantera"}
+
+## La jardinera del árbol solo existe en la azotea; la cantera no la tiene.
+static var planter := true
+
+var stage := "patio"
 var sun: DirectionalLight3D
 var env: Environment
 var props: Array[RigidBody3D] = []
 var _rng := RandomNumberGenerator.new()
 
 
+## Crea el escenario indicado ("patio" o "cantera").
+static func make(stage_id: String) -> Arena:
+	if stage_id == "cantera":
+		return load("res://scripts/arena/cantera.gd").new()
+	return Arena.new()
+
+
 func build() -> void:
+	planter = true
 	_rng.seed = 11
 	_environment()
 	_floor()
@@ -32,6 +47,8 @@ static func constrain(p: Vector3, r: float) -> Vector3:
 	var lim := HALF - r
 	p.x = clampf(p.x, -lim, lim)
 	p.z = clampf(p.z, -lim, lim)
+	if not planter:
+		return p
 	var dx := p.x - TREE.x
 	var dz := p.z - TREE.z
 	var e := PLANTER_HALF + r

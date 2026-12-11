@@ -31,6 +31,7 @@ var ui: CanvasLayer
 var phase := "menu"   # menu, intro, fight, ko, result
 var phase_t := 0.0
 var difficulty := 1
+var stage := "patio"          # escenario elegido (Arena.STAGES)
 var paused := false
 var hitstop_global := 0.0
 var slowmo_t := 0.0
@@ -77,7 +78,8 @@ func _ready() -> void:
 	world = Node3D.new()
 	world.name = "World"
 	add_child(world)
-	arena = Arena.new()
+	stage = _pref_stage()
+	arena = Arena.make(stage)
 	world.add_child(arena)
 	arena.build()
 	_hook_props()
@@ -901,17 +903,29 @@ func _build_ui() -> void:
 	_menu_root.add_child(shade)
 	var col := VBoxContainer.new()
 	col.set_anchors_preset(Control.PRESET_CENTER_LEFT)
-	col.position = Vector2(80, -230)
-	col.size = Vector2(520, 460)
-	col.add_theme_constant_override("separation", 14)
+	col.position = Vector2(80, -262)
+	col.size = Vector2(520, 524)
+	col.add_theme_constant_override("separation", 10)
 	_menu_root.add_child(col)
-	col.add_child(_label("CONTACTO", 84, Color(1, 0.93, 0.84)))
+	col.add_child(_label("CONTACTO", 72, Color(1, 0.93, 0.84)))
 	col.add_child(_label("Un enfrentamiento. Que cada golpe cuente.", 22, Color(1, 0.8, 0.62, 0.9)))
 	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, 18)
+	spacer.custom_minimum_size = Vector2(0, 4)
 	col.add_child(spacer)
 	col.add_child(_label("ENFRENTAMIENTO", 16, Color(1, 0.85, 0.7, 0.7)))
-	col.add_child(_label("Nico  vs  Ceniza  ·  Azotea del Farol", 28, Color(1, 1, 1)))
+	col.add_child(_label("Nico  vs  Ceniza", 28, Color(1, 1, 1)))
+	var stage_row := HBoxContainer.new()
+	stage_row.add_theme_constant_override("separation", 10)
+	col.add_child(stage_row)
+	var sgroup := ButtonGroup.new()
+	for sid: String in Arena.STAGES:
+		var sb := _button(Arena.STAGE_NAMES[sid], 20)
+		sb.toggle_mode = true
+		sb.button_group = sgroup
+		sb.button_pressed = sid == stage
+		sb.custom_minimum_size = Vector2(230, 52)
+		sb.pressed.connect(func(): set_stage(sid); Sfx.play("ui_tap", -8.0, 1.0, 0.0))
+		stage_row.add_child(sb)
 	var diff_row := HBoxContainer.new()
 	diff_row.add_theme_constant_override("separation", 10)
 	col.add_child(diff_row)
@@ -925,12 +939,12 @@ func _build_ui() -> void:
 		b.pressed.connect(func(): difficulty = i; _save_prefs(); Sfx.play("ui_tap", -8.0, 1.0 + i * 0.1, 0.0))
 		diff_row.add_child(b)
 	_blood_btn = _button("", 20)
-	_blood_btn.custom_minimum_size = Vector2(470, 48)
+	_blood_btn.custom_minimum_size = Vector2(470, 44)
 	_blood_btn.pressed.connect(_cycle_blood)
 	col.add_child(_blood_btn)
 	_update_blood_btn()
 	_quality_btn = _button("", 20)
-	_quality_btn.custom_minimum_size = Vector2(470, 48)
+	_quality_btn.custom_minimum_size = Vector2(470, 44)
 	_quality_btn.pressed.connect(func():
 		high_quality = not high_quality
 		_apply_quality()
@@ -940,7 +954,7 @@ func _build_ui() -> void:
 	col.add_child(_quality_btn)
 	_update_quality_btn()
 	var go := _button("COMBATIR", 32)
-	go.custom_minimum_size = Vector2(470, 84)
+	go.custom_minimum_size = Vector2(470, 76)
 	go.pressed.connect(start_fight)
 	col.add_child(go)
 
@@ -1133,8 +1147,36 @@ func _apply_quality() -> void:
 		arena.env.glow_enabled = high_quality
 
 
+func _pref_stage() -> String:
+	var cf := ConfigFile.new()
+	if cf.load(PREFS) == OK:
+		var sid := str(cf.get_value("juego", "escenario", "patio"))
+		if sid in Arena.STAGES:
+			return sid
+	return "patio"
+
+
+## Cambia de escenario: rehace el decorado y los objetos; los luchadores siguen.
+func set_stage(sid: String) -> void:
+	if sid == arena.stage or not sid in Arena.STAGES:
+		return
+	stage = sid
+	var old := arena
+	world.remove_child(old)
+	old.queue_free()
+	arena = Arena.make(sid)
+	world.add_child(arena)
+	world.move_child(arena, 0)
+	arena.build()
+	_hook_props()
+	_apply_quality()
+	fx.clear_stains()
+	_save_prefs()
+
+
 func _save_prefs() -> void:
 	var cf := ConfigFile.new()
+	cf.set_value("juego", "escenario", stage)
 	cf.set_value("juego", "sangre", FighterRig.blood_mode)
 	cf.set_value("juego", "dificultad", difficulty)
 	cf.set_value("juego", "calidad_alta", high_quality)
