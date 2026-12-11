@@ -168,7 +168,10 @@ func reset() -> void:
 	hp = KINDS[kind].hp
 	freeze = false
 	_visual.visible = true
+	# la rotura desactiva la forma en diferido: reactivarla también en diferido
+	# para que un reinicio en el mismo fotograma no quede anulado después
 	_shape.disabled = false
+	_shape.set_deferred("disabled", false)
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	global_transform = home

@@ -14,8 +14,21 @@
 - Effekseer (effekseer/EffekseerForGodot4, MIT): `combate/addons/effekseer`, compilado aquí para
   Linux x86_64 y Android arm64/arm32 (release). Carga bien (`EffekseerEmitter3D`, `EffekseerEffect`)
   y entra en el APK. Para crear efectos hace falta el editor Effekseer (aplicación de escritorio,
-  no instalable aquí); sin él solo se pueden reproducir efectos `.efkefc` ya hechos. Aún sin usar.
+  no instalable aquí); sin él solo se pueden reproducir efectos `.efkefc` ya hechos.
 - Jolt Physics: activado en `combate/project.godot` (`3d/physics_engine="Jolt Physics"`).
 - MakeHuman (makehumancommunity/makehuman): el código y sus dependencias de Python se
   instalaron, pero **no funciona**: su script de assets clona `makehuman-assets`, al que la red
   de esta sesión no da acceso. Sin esos datos base no arranca. No está en el repo.
+
+## Dónde se usan en CONTACTO (0.7.0)
+
+| Herramienta | Uso |
+|---|---|
+| Blender (bpy, como módulo de Python, vía `asset-gen`) | `combate/tools/blender/props.py` → `combate/assets/props/*.glb` |
+| Jolt Physics | objetos rompibles y sus restos (`combate/scripts/arena/breakable.gd`) |
+| Terrain3D | escenario La Cantera (`combate/scripts/arena/cantera.gd`) |
+| Effekseer | onda expansiva (`ImpactFx.shockwave`, muestra `Simple_Ring_Shape1`) |
+| `engine-guide` (Godogen) | movie writer para el tráiler (`combate/tests/trailer.gd`) y reglas de formas de colisión |
+
+Blender como módulo se instaló en un entorno temporal de esta sesión (`pip install bpy`,
+Python 3.13); no queda en el repo: para regenerar los GLB hay que reinstalarlo.

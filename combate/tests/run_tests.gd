@@ -603,6 +603,7 @@ func test_audio() -> void:
 
 
 func test_props() -> void:
+	main.set_stage("patio")
 	var arena: Arena = main.arena
 	var kinds := {}
 	for rb in arena.props:
@@ -650,7 +651,7 @@ func test_props() -> void:
 	# el luchador que sale despedido contra una caja la daña
 	var f: Fighter = main.foe
 	var hp0 := crate.hp
-	f.reset(crate.global_position + Vector3(-0.9, 0, 0), Vector3(1, 0, 0))
+	f.reset(crate.global_position + Vector3(-0.75, 0, 0), Vector3(1, 0, crate.global_position.z))
 	f.start_reaction("stagger", null, 1.0, 1.0)
 	f.move_basis = Basis(Vector3.UP, PI * 0.5)
 	for i in 30:

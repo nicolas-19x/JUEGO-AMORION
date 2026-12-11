@@ -1,12 +1,51 @@
 # Estado del prototipo
 
-Versión 0.6.0 · 28 de noviembre de 2026
+Versión 0.7.0 · 11 de diciembre de 2026
 
-## Herramientas añadidas (después de la 0.6.0)
+## Novedades de la 0.7.0 — remodelado con las herramientas nuevas
 
-Jolt Physics activado (pruebas: 2412 comprobaciones, 0 fallos) y addon Terrain3D incluido
-(carga bien y entra en el APK de Android con sus librerías arm64/arm32). Todavía **no se usa
-en el juego**: el APK no cambia de versión. Detalle y límites en `herramientas/LEEME.md`.
+**Objetos modelados en Blender que se rompen (Blender + Jolt).** `tools/blender/props.py`
+genera con Blender (como módulo de Python, sin interfaz) caja, barril, tinaja, cubo y sus
+piezas de rotura (3 tablas, 4 tiestos) en `assets/props/*.glb`. En el juego
+(`scripts/arena/breakable.gd`) cada uno es un cuerpo rígido de Jolt con forma primitiva
+(caja o cilindro, nunca malla), con aguante: caer encima, salir despedido contra él o
+estampar al rival en la pared cerca lo rompe. La caja suelta 7 tablas y la tinaja 8 tiestos,
+que ruedan, se quedan unos segundos y se hunden en el suelo; el barril y el cubo no se rompen
+(ruedan). Todo vuelve a su sitio en cada asalto. Sonidos de rotura (madera, barro, golpe
+sordo) sintetizados con `tools/gen_smash.py` (sin servicios de pago).
+
+**Segundo escenario: La Cantera (Terrain3D).** `scripts/arena/cantera.gd`: terreno real de
+Terrain3D con las paredes de la cantera en bancales de roca estratificada (texturas CC0 de
+ambientCG, de la demo de Terrain3D), suelo de tierra y grava generado por código
+(`tools/gen_quarry_tex.py`), borde de rocas sueltas, bloques de piedra cortada, una cabria
+de madera, farolillos y sus propios objetos rompibles. Luz de media tarde. El combate es el
+mismo (paredes invisibles en el mismo sitio: los golpes contra la pared funcionan igual) y no
+hay jardinera. Se elige en el menú (Azotea del Farol / La Cantera) y se recuerda.
+
+**Ondas expansivas de Effekseer.** Un anillo de las muestras oficiales de Effekseer, teñido y
+animado por el juego, marca los golpes fuertes, las caídas, los choques contra la pared, el
+KO y las roturas (`ImpactFx.shockwave`). En calidad baja se omiten los pequeños.
+
+**Arreglos:**
+- El polvo de caídas y choques se veía como **bolas oscuras** (el color por vértice de las
+  partículas salía casi negro en Compatibility): ahora es un polvo claro que se deshace.
+- Con Jolt, el choque contra la pared fallaba a veces (la cápsula se quedaba a milímetros
+  del muro sin tocarlo); ahora el límite de la arena cuenta como choque. La prueba
+  "el empujón estampa contra la pared" era intermitente y ya no lo es.
+- Menú más compacto (cabía justo; con la fila de escenarios se salía por abajo).
+
+**Tráiler:** `tests/trailer.gd` graba un vídeo de 30 s con el movie writer de Godot (imagen
+y sonido del juego) — ver README.
+
+**Verificado:** 2438 comprobaciones, 0 fallos (nuevas: objetos de Blender con forma
+primitiva, rotura, aviso al juego, onda expansiva, restos que no estorban a los luchadores,
+reinicio; cantera con Terrain3D, centro llano, bancales, sin jardinera, 4 paredes, choque
+contra la pared de roca, ida y vuelta entre escenarios). Capturas revisadas: cantera desde
+varios ángulos, menú, patada contra las cajas en las dos versiones.
+
+**Sin probar en teléfono.** Lo que más preocupa en móvil: Terrain3D (terreno de 128×128 m
+con sombras) y el coste de los restos físicos. Si va lento, la primera medida es jugar en la
+Azotea o bajar la calidad gráfica.
 
 ## Novedades de la 0.6.0
 

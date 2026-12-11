@@ -10,9 +10,16 @@ está puesto en que cada golpe se sienta bien.
 
 ## Estado
 
-![Nico](docs/capturas/nico.jpg)
+![La Cantera](docs/capturas/cantera.jpg)
 
-**Versión 0.6.0: Nico, modelo 3D importado, es el jugador** (el GLB sin esqueleto se
+**Versión 0.7.0: remodelado con las herramientas nuevas.** Segundo escenario, **La
+Cantera**, con terreno de Terrain3D; **objetos modelados en Blender** (cajas, barriles,
+tinajas, cubos) que se rompen con física **Jolt**; **ondas expansivas de Effekseer**;
+selector de escenario en el menú; tráiler en vídeo. Detalle en [docs/ESTADO.md](docs/ESTADO.md).
+
+![Cajas](docs/capturas/cajas.jpg)
+
+Antes, en la 0.6.0: **Nico, modelo 3D importado, es el jugador** (el GLB sin esqueleto se
 prepara con `tools/model_prep.py` y `tools/build_model.gd`; ver [docs/ESTADO.md](docs/ESTADO.md)).
 Antes, en la 0.5.0: **audio completo con ElevenLabs** (golpes, voces de los luchadores,
 locutor, música de menú y de combate, ambiente; ver [docs/AUDIO.md](docs/AUDIO.md)).
@@ -81,6 +88,26 @@ Efectos, voces y música generados con ElevenLabs (`assets/audio/eleven`, proces
 (`python3 tools/gen_audio.py assets/audio`). Detalles y licencia en
 [docs/AUDIO.md](docs/AUDIO.md).
 
+## Tráiler
+
+[docs/video/trailer-0.7.0.mp4](docs/video/trailer-0.7.0.mp4) (30 s, grabado con el propio juego). Para regenerarlo:
+
+```
+xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 \
+  --write-movie /tmp/trailer.avi --fixed-fps 30 -s res://tests/trailer.gd
+ffmpeg -i /tmp/trailer.avi -c:v libx264 -crf 22 -pix_fmt yuv420p -c:a aac -b:a 160k trailer.mp4
+```
+
+## Recursos generados (manifiesto)
+
+| Recurso | Cómo se hace | Tamaño |
+|---|---|---|
+| `assets/props/*.glb` (caja, barril, tinaja, cubo, 3 tablas, 4 tiestos) | Blender como módulo de Python: `python tools/blender/props.py -- assets/props` | 0,55 / 0,78 / 0,62 / 0,32 m |
+| `assets/audio/smash_*.wav`, `thud_*.wav` | `python3 tools/gen_smash.py assets/audio` | ~1 s |
+| `assets/stages/cantera/dirt_*.png` | `python3 tools/gen_quarry_tex.py assets/stages/cantera` | 512 px, repetible |
+| `assets/stages/cantera/rock_*.png`, `Rock*.glb` | demo de Terrain3D (ambientCG, CC0), rocas reducidas a 512 px | 512 px |
+| `assets/fx/efk/*` | muestras oficiales de EffekseerForGodot4 (MIT) | — |
+
 ## Documentación
 
 - [Diseño y decisiones](docs/DISENO.md): investigación, motor, dirección
@@ -90,4 +117,7 @@ Efectos, voces y música generados con ElevenLabs (`assets/audio/eleven`, proces
 ## Licencias
 
 Todo el código, las formas, los shaders y los sonidos son propios del proyecto.
-El modelo de Nico (`assets_src/nico.glb`) lo aportó el autor del proyecto. Tipografía: la fuente por defecto de Godot.
+El modelo de Nico (`assets_src/nico.glb`) lo aportó el autor del proyecto. Texturas de roca y
+rocas de La Cantera: ambientCG (CC0), vía la demo de Terrain3D (MIT). Efectos de muestra de
+Effekseer (MIT). Addons: Terrain3D (MIT) y EffekseerForGodot4 (MIT), con sus licencias en
+`addons/`. Tipografía: la fuente por defecto de Godot.
