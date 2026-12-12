@@ -2,6 +2,16 @@
 
 Versión 0.7.0 · 11 de diciembre de 2026
 
+## En curso — sistema de poderes 3D (habilidad de demostración)
+
+`powers/` (ver `powers/README.md`): base `PowerFx`, shaders propios de fuego, núcleo de
+energía, calima, ondas, suelo calcinado, partículas y humo; estela 3D propia (las estelas de
+partículas no existen en Compatibility); mallas de fuego modeladas en Blender. Habilidad demo
+**«Erupción de Brasas»** de Ceniza como escena independiente con línea de tiempo editable,
+tres niveles de calidad y sonido sintetizado, más un laboratorio (`powers/lab/power_lab.tscn`)
+con cinco ángulos de cámara. Aún no está conectada al combate: espera la aprobación del
+estándar visual. 2451 comprobaciones automáticas, 0 fallos.
+
 ## Novedades de la 0.7.0 — remodelado con las herramientas nuevas
 
 **Objetos modelados en Blender que se rompen (Blender + Jolt).** `tools/blender/props.py`

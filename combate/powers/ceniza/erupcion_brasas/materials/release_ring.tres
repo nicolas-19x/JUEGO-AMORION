@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://powers/shared/shaders/vfx_shockwave.gdshader" id="1_tfjes"]
+[ext_resource type="Texture2D" path="res://powers/shared/textures/noise_fbm.png" id="2_bcj0e"]
+[ext_resource type="Texture2D" path="res://powers/ceniza/brasa_ramp.tres" id="3_7v6gi"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_tfjes")
+shader_parameter/noise_tex = ExtResource("2_bcj0e")
+shader_parameter/ramp = ExtResource("3_7v6gi")
+shader_parameter/life = null
+shader_parameter/intensity = 1.4
+shader_parameter/thickness = 0.3
+shader_parameter/tiling = Vector2(5, 1.5)

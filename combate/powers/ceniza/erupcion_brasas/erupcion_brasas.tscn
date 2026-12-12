@@ -1,0 +1,264 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://powers/ceniza/erupcion_brasas/erupcion_brasas.gd" id="1_n1y5i"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/materials/core_orb.tres" id="2_c055i"]
+[ext_resource type="SphereMesh" path="res://powers/ceniza/erupcion_brasas/orb_sphere.tres" id="3_x6j1c"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/materials/heat_haze.tres" id="4_6ejke"]
+[ext_resource type="Script" path="res://powers/shared/scripts/ribbon_trail.gd" id="5_6fry4"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/materials/spiral_ribbon.tres" id="6_2cvhy"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/particles/in_embers.tres" id="7_aspj1"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/materials/ember_streak.tres" id="8_5eli0"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/materials/caster_glow.tres" id="9_mkbsj"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/materials/release_ring.tres" id="10_ppbkc"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/materials/vortex_tongues.tres" id="11_cep64"]
+[ext_resource type="ArrayMesh" path="res://powers/shared/meshes/vortex_tongues.res" id="12_jjipg"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/materials/vortex_core.tres" id="13_qchf6"]
+[ext_resource type="ArrayMesh" path="res://powers/shared/meshes/vortex_core.res" id="14_fr0yp"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/particles/streaks.tres" id="15_2ilcq"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/materials/spark_streak.tres" id="16_yd4a6"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/materials/flame_horns.tres" id="17_4oyiv"]
+[ext_resource type="ArrayMesh" path="res://powers/shared/meshes/flame_horns.res" id="18_518a4"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/materials/column.tres" id="19_7j5qr"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/materials/ground_ring.tres" id="20_bugn4"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/materials/scorch.tres" id="21_p5kki"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/particles/sparks.tres" id="22_861cf"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/materials/spark_burst.tres" id="23_jdng5"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/particles/embers.tres" id="24_pj4j5"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/materials/ember_float.tres" id="25_843xe"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/particles/smoke.tres" id="26_6u6b0"]
+[ext_resource type="Material" path="res://powers/ceniza/erupcion_brasas/materials/smoke.tres" id="27_31by0"]
+[ext_resource type="AudioStream" path="res://powers/ceniza/erupcion_brasas/audio/charge.wav" id="28_acgu0"]
+[ext_resource type="AudioStream" path="res://powers/ceniza/erupcion_brasas/audio/blast.wav" id="29_gepmx"]
+[ext_resource type="AudioStream" path="res://powers/ceniza/erupcion_brasas/audio/erupt.wav" id="30_5rl6k"]
+[ext_resource type="AnimationLibrary" path="res://powers/ceniza/erupcion_brasas/erupcion_brasas_anim.tres" id="31_ligpt"]
+
+[sub_resource type="Curve" id="Curve_1bf0i"]
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.15, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="QuadMesh" id="QuadMesh_nt406"]
+material = ExtResource("8_5eli0")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_d4q8a"]
+size = Vector2(3.2, 3.2)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_srfy3"]
+size = Vector2(1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_obo3w"]
+material = ExtResource("16_yd4a6")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_4oqv0"]
+size = Vector2(1, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_3tdye"]
+size = Vector2(5, 5)
+
+[sub_resource type="QuadMesh" id="QuadMesh_vd22q"]
+material = ExtResource("23_jdng5")
+
+[sub_resource type="QuadMesh" id="QuadMesh_iltxb"]
+material = ExtResource("25_843xe")
+
+[sub_resource type="QuadMesh" id="QuadMesh_gxmjt"]
+material = ExtResource("27_31by0")
+
+[node name="ErupcionBrasas" type="Node3D" unique_id=42485046]
+script = ExtResource("1_n1y5i")
+
+[node name="Charge" type="Node3D" parent="." unique_id=1851345859]
+top_level = true
+
+[node name="Orb" type="MeshInstance3D" parent="Charge" unique_id=1220353584]
+transform = Transform3D(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+material_override = ExtResource("2_c055i")
+cast_shadow = 0
+mesh = ExtResource("3_x6j1c")
+
+[node name="Haze" type="MeshInstance3D" parent="Charge" unique_id=1318214518]
+transform = Transform3D(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+sorting_offset = -2.0
+material_override = ExtResource("4_6ejke")
+cast_shadow = 0
+mesh = ExtResource("3_x6j1c")
+
+[node name="Spin" type="Node3D" parent="Charge" unique_id=1146159804]
+
+[node name="Ribbon0" type="Node3D" parent="Charge/Spin" unique_id=772475203]
+script = ExtResource("5_6fry4")
+material = ExtResource("6_2cvhy")
+lifetime = 0.22
+width = 0.11
+width_curve = SubResource("Curve_1bf0i")
+
+[node name="Ribbon1" type="Node3D" parent="Charge/Spin" unique_id=753553182]
+script = ExtResource("5_6fry4")
+material = ExtResource("6_2cvhy")
+lifetime = 0.22
+width = 0.11
+width_curve = SubResource("Curve_1bf0i")
+
+[node name="Ribbon2" type="Node3D" parent="Charge/Spin" unique_id=922334864]
+script = ExtResource("5_6fry4")
+material = ExtResource("6_2cvhy")
+lifetime = 0.22
+width = 0.11
+width_curve = SubResource("Curve_1bf0i")
+
+[node name="InEmbers" type="GPUParticles3D" parent="Charge" unique_id=601964278]
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 0.42
+visibility_aabb = AABB(-5, -1, -5, 10, 7, 10)
+local_coords = true
+process_material = ExtResource("7_aspj1")
+draw_pass_1 = SubResource("QuadMesh_nt406")
+
+[node name="Light" type="OmniLight3D" parent="Charge" unique_id=1464077007]
+visible = false
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 0.0
+light_specular = 0.3
+omni_range = 3.2
+omni_attenuation = 1.6
+
+[node name="CasterGlow" type="MeshInstance3D" parent="." unique_id=121352987]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.018, 0)
+material_override = ExtResource("9_mkbsj")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_d4q8a")
+
+[node name="Release" type="Node3D" parent="." unique_id=2080631661]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.42, -0.45)
+
+[node name="Ring" type="MeshInstance3D" parent="Release" unique_id=528181801]
+transform = Transform3D(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+material_override = ExtResource("10_ppbkc")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_srfy3")
+
+[node name="Vortex" type="Node3D" parent="Release" unique_id=1612747227]
+transform = Transform3D(0.35, 0, 0, 0, 0.34102952, 0.22495106, 0, -0.07873287, 0.97437006, 0, 0, 0)
+
+[node name="Tongues" type="MeshInstance3D" parent="Release/Vortex" unique_id=685700185]
+material_override = ExtResource("11_cep64")
+cast_shadow = 0
+mesh = ExtResource("12_jjipg")
+
+[node name="Core" type="MeshInstance3D" parent="Release/Vortex" unique_id=1083596282]
+material_override = ExtResource("13_qchf6")
+cast_shadow = 0
+mesh = ExtResource("14_fr0yp")
+
+[node name="Streaks" type="GPUParticles3D" parent="Release/Vortex" unique_id=1850181738]
+cast_shadow = 0
+emitting = false
+amount = 34
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.85
+visibility_aabb = AABB(-5, -1, -5, 10, 7, 10)
+process_material = ExtResource("15_2ilcq")
+draw_pass_1 = SubResource("QuadMesh_obo3w")
+
+[node name="Flash" type="OmniLight3D" parent="Release" unique_id=2141099726]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
+visible = false
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 0.0
+light_specular = 0.3
+omni_range = 6.0
+omni_attenuation = 1.6
+
+[node name="Erupt" type="Node3D" parent="." unique_id=1870620071]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.5)
+
+[node name="Horns" type="MeshInstance3D" parent="Erupt" unique_id=538545421]
+transform = Transform3D(0.6, 0, 0, 0, 0, 0, 0, 0, 0.6, 0, 0, 0)
+material_override = ExtResource("17_4oyiv")
+cast_shadow = 0
+mesh = ExtResource("18_518a4")
+
+[node name="Column" type="MeshInstance3D" parent="Erupt" unique_id=238658893]
+transform = Transform3D(1.5, 0, 0, 0, -6.556708e-08, 0, 0, 1.5, 0, 0, 0, 0)
+material_override = ExtResource("19_7j5qr")
+cast_shadow = 0
+mesh = ExtResource("14_fr0yp")
+
+[node name="GroundRing" type="MeshInstance3D" parent="Erupt" unique_id=1031356225]
+transform = Transform3D(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.04, 0)
+material_override = ExtResource("20_bugn4")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_4oqv0")
+
+[node name="Scorch" type="MeshInstance3D" parent="Erupt" unique_id=299390410]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.022, 0)
+material_override = ExtResource("21_p5kki")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_3tdye")
+
+[node name="Sparks" type="GPUParticles3D" parent="Erupt" unique_id=1795236126]
+cast_shadow = 0
+emitting = false
+amount = 70
+lifetime = 1.2
+one_shot = true
+explosiveness = 0.92
+randomness = 0.5
+visibility_aabb = AABB(-5, -1, -5, 10, 7, 10)
+process_material = ExtResource("22_861cf")
+draw_pass_1 = SubResource("QuadMesh_vd22q")
+
+[node name="Embers" type="GPUParticles3D" parent="Erupt" unique_id=215768128]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+cast_shadow = 0
+emitting = false
+amount = 54
+lifetime = 2.6
+one_shot = true
+explosiveness = 0.35
+randomness = 0.6
+visibility_aabb = AABB(-5, -1, -5, 10, 7, 10)
+process_material = ExtResource("24_pj4j5")
+draw_pass_1 = SubResource("QuadMesh_iltxb")
+
+[node name="Smoke" type="GPUParticles3D" parent="Erupt" unique_id=1502357474]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+sorting_offset = -1.0
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 2.6
+one_shot = true
+explosiveness = 0.55
+randomness = 0.4
+visibility_aabb = AABB(-5, -1, -5, 10, 7, 10)
+process_material = ExtResource("26_6u6b0")
+draw_pass_1 = SubResource("QuadMesh_gxmjt")
+
+[node name="Light" type="OmniLight3D" parent="Erupt" unique_id=895342308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+visible = false
+light_color = Color(1, 0.5, 0.16, 1)
+light_energy = 0.0
+light_specular = 0.3
+omni_range = 7.0
+omni_attenuation = 1.6
+
+[node name="ChargeSfx" type="AudioStreamPlayer3D" parent="." unique_id=823448194]
+stream = ExtResource("28_acgu0")
+unit_size = 6.0
+
+[node name="BlastSfx" type="AudioStreamPlayer3D" parent="." unique_id=1824935674]
+stream = ExtResource("29_gepmx")
+unit_size = 6.0
+
+[node name="EruptSfx" type="AudioStreamPlayer3D" parent="." unique_id=604484654]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -3.5)
+stream = ExtResource("30_5rl6k")
+unit_size = 6.0
+
+[node name="Anim" type="AnimationPlayer" parent="." unique_id=1921696428]
+callback_mode_method = 1
+libraries/ = ExtResource("31_ligpt")

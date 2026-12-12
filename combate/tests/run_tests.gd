@@ -50,6 +50,8 @@ func _process(_d: float) -> bool:
 	test_props()
 	print("== Escenario La Cantera (Terrain3D)")
 	test_stage()
+	print("== Poderes: Erupción de Brasas (escena independiente)")
+	test_powers()
 	print("== Combate completo (IA contra jugador guionizado)")
 	for lvl in 3:
 		test_full_fight(lvl)
@@ -699,3 +701,53 @@ func test_stage() -> void:
 	main.set_stage("patio")
 	ok(main.arena.stage == "patio" and Arena.planter, "se puede volver a la azotea")
 	main.set_stage(before_stage)
+
+
+func test_powers() -> void:
+	const PATH := "res://powers/ceniza/erupcion_brasas/erupcion_brasas.tscn"
+	ok(ResourceLoader.exists(PATH), "la habilidad demo existe como escena .tscn")
+	var ps: PackedScene = load(PATH)
+	var pw: PowerFx = ps.instantiate()
+	ok(pw is PowerFx, "la habilidad extiende PowerFx")
+	main.world.add_child(pw)
+	var anim: AnimationPlayer = pw.get_node("Anim")
+	ok(anim.has_animation("cast") and absf(anim.get_animation("cast").length - 3.4) < 0.01, "línea de tiempo «cast» de 3.4 s")
+	# materiales y partículas son recursos propios, editables por separado
+	var external := true
+	var total := 0
+	for n in pw.find_children("*", "", true, false):
+		if n is MeshInstance3D and n.material_override:
+			external = external and n.material_override.resource_path.begins_with("res://powers/")
+		if n is GPUParticles3D:
+			total += n.amount
+			external = external and n.process_material.resource_path.ends_with(".tres")
+	ok(external, "materiales y partículas guardados como .tres editables")
+	ok(total <= 300, "presupuesto de partículas en calidad alta (%d <= 300)" % total)
+	var src := FileAccess.get_file_as_string("res://powers/ceniza/erupcion_brasas/erupcion_brasas.gd")
+	ok(not src.contains("Fighter") and not src.contains("resolve_hit"), "el efecto no toca la lógica de combate")
+	# reproducir: señales en orden y en su momento
+	var log := []
+	pw.released.connect(func(_o, _d): log.append(["released", anim.current_animation_position]))
+	pw.impact.connect(func(p, _s): log.append(["impact", anim.current_animation_position, p]))
+	pw.finished.connect(func(): log.append(["finished", 0.0]))
+	PowerFx.quality = 2
+	pw.play(Vector3(1, 0, 2), Vector3(0, 0, -1))
+	for i in 130:
+		anim.advance(1.0 / 30.0)
+		pw._process(1.0 / 30.0)
+	var names := log.map(func(e): return e[0])
+	ok(names == ["released", "impact", "finished"], "señales: suelta → impacto → fin (%s)" % [names])
+	if names.size() == 3:
+		ok(absf(log[0][1] - 0.62) < 0.04 and absf(log[1][1] - 0.8) < 0.04, "suelta a 0.62 s e impacto a 0.80 s")
+		ok((log[1][2] as Vector3).distance_to(Vector3(1, 0, -1.5)) < 0.05, "el impacto cae 3.5 m delante del lanzador")
+	ok(not pw.playing, "al terminar deja de reproducirse")
+	# calidad baja: sin calima, sin humo, sin luces dinámicas, mitad de partículas
+	PowerFx.quality = 0
+	pw.play(Vector3.ZERO, Vector3(1, 0, 0))
+	anim.advance(0.7)
+	pw._process(0.016)
+	ok(not pw.haze.visible and not pw.smoke.visible, "calidad baja: sin calima ni humo")
+	ok(not pw.charge_light.visible and not pw.erupt_light.visible, "calidad baja: sin luces dinámicas")
+	ok(is_equal_approx(pw.sparks.amount_ratio, 0.5), "calidad baja: mitad de partículas")
+	PowerFx.quality = 2
+	pw.queue_free()

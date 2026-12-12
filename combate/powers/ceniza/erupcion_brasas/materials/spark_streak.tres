@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://powers/shared/shaders/vfx_particle_glow.gdshader" id="1_wppk4"]
+[ext_resource type="Texture2D" path="res://powers/shared/textures/ember.png" id="2_ssxpy"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_wppk4")
+shader_parameter/sprite = ExtResource("2_ssxpy")
+shader_parameter/intensity = 2.6
+shader_parameter/stretch = 6.0

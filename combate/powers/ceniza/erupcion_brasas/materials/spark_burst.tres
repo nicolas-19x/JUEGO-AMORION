@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://powers/shared/shaders/vfx_particle_glow.gdshader" id="1_h20ac"]
+[ext_resource type="Texture2D" path="res://powers/shared/textures/ember.png" id="2_rk7l1"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_h20ac")
+shader_parameter/sprite = ExtResource("2_rk7l1")
+shader_parameter/intensity = 2.4
+shader_parameter/stretch = 4.0

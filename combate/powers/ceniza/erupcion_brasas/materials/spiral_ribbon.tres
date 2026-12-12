@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://powers/shared/shaders/vfx_fire.gdshader" id="1_8y1kn"]
+[ext_resource type="Texture2D" path="res://powers/shared/textures/noise_fbm.png" id="2_i5rmt"]
+[ext_resource type="Texture2D" path="res://powers/ceniza/brasa_ramp.tres" id="3_uk65n"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_8y1kn")
+shader_parameter/noise_tex = ExtResource("2_i5rmt")
+shader_parameter/ramp = ExtResource("3_uk65n")
+shader_parameter/grow = null
+shader_parameter/erosion = null
+shader_parameter/intensity = 2.6
+shader_parameter/opacity = 0.5
+shader_parameter/noise_scale = Vector2(1, 2)
+shader_parameter/flow = Vector2(0, 2.2)
+shader_parameter/warp = 0.15
+shader_parameter/across_fade = null
+shader_parameter/base_fade = 0.02
+shader_parameter/tip_fade = 0.6
+shader_parameter/heat_gain = 1.6
+shader_parameter/heat_bias = null
+shader_parameter/displace = 0.0
+shader_parameter/rim_soft = 0.0
+shader_parameter/time_offset = null
