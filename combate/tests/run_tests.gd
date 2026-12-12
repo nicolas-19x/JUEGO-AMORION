@@ -52,6 +52,10 @@ func _process(_d: float) -> bool:
 	test_stage()
 	print("== Poderes: Erupción de Brasas (escena independiente)")
 	test_powers()
+	print("== Poderes: Pulso Prismático (Nico)")
+	test_pulso()
+	print("== Poderes en combate: energía, lanzamiento, daño, cancelación, IA")
+	test_power_director()
 	print("== Combate completo (IA contra jugador guionizado)")
 	for lvl in 3:
 		test_full_fight(lvl)
@@ -751,3 +755,140 @@ func test_powers() -> void:
 	ok(is_equal_approx(pw.sparks.amount_ratio, 0.5), "calidad baja: mitad de partículas")
 	PowerFx.quality = 2
 	pw.queue_free()
+
+
+func test_pulso() -> void:
+	const PATH := "res://powers/nico/pulso_prismatico/pulso_prismatico.tscn"
+	ok(ResourceLoader.exists(PATH), "Pulso Prismático existe como escena .tscn")
+	var pw: PowerFx = (load(PATH) as PackedScene).instantiate()
+	main.world.add_child(pw)
+	var anim: AnimationPlayer = pw.get_node("Anim")
+	ok(anim.has_animation("cast") and absf(anim.get_animation("cast").length - 1.5) < 0.01, "pulso: línea de tiempo de 1.5 s")
+	var external := true
+	var total := 0
+	var crystal_mesh := false
+	for n in pw.find_children("*", "", true, false):
+		if n is MeshInstance3D and n.material_override:
+			external = external and n.material_override.resource_path.begins_with("res://powers/")
+		if n is GPUParticles3D:
+			total += n.amount
+			external = external and n.process_material.resource_path.ends_with(".tres")
+			crystal_mesh = crystal_mesh or not (n.draw_pass_1 is QuadMesh)
+	ok(external, "pulso: materiales y partículas en .tres propios")
+	ok(total <= 200, "pulso: presupuesto de partículas (%d <= 200)" % total)
+	ok(crystal_mesh, "pulso: los cristales del impacto son mallas reales, no sprites")
+	var src := FileAccess.get_file_as_string("res://powers/nico/pulso_prismatico/pulso_prismatico.gd")
+	ok(not src.contains("Fighter") and not src.contains("resolve_hit"), "pulso: el efecto no toca la lógica de combate")
+	ok(pw.move_name == "power_pulso" and pw.guard_break and not pw.unblockable, "pulso: rompe guardia pero se puede cubrir")
+	var log := []
+	pw.released.connect(func(_o, _d): log.append(["released", anim.current_animation_position]))
+	pw.impact.connect(func(pt, _s): log.append(["impact", anim.current_animation_position, pt]))
+	pw.finished.connect(func(): log.append(["finished", 0.0]))
+	PowerFx.quality = 2
+	pw.reach = 2.6
+	pw.play(Vector3(0, 0, 1), Vector3(1, 0, 0))
+	for i in 60:
+		anim.advance(1.0 / 30.0)
+		pw._process(1.0 / 30.0)
+	var names := log.map(func(e): return e[0])
+	ok(names == ["released", "impact", "finished"], "pulso: suelta → impacto → fin (%s)" % [names])
+	if names.size() == 3:
+		ok(absf(log[0][1] - 0.38) < 0.04 and absf(log[1][1] - 0.48) < 0.04, "pulso: suelta a 0.38 s e impacto a 0.48 s")
+		ok((log[1][2] as Vector3).distance_to(Vector3(2.6, 0, 1)) < 0.05, "pulso: el impacto cae a la distancia pedida")
+	ok(not pw.playing and not pw.get_node("Hit").visible, "pulso: al terminar se oculta")
+	# cancelar a mitad de carga: todo oculto, sin señal de impacto
+	log.clear()
+	pw.play(Vector3.ZERO, Vector3(0, 0, -1))
+	anim.advance(0.2)
+	pw._process(0.016)
+	pw.cancel()
+	anim.advance(0.5)
+	ok(not pw.playing and not pw.visible and log.is_empty(), "pulso: cancelar a mitad de carga no deja restos ni impacto")
+	pw.queue_free()
+
+
+func test_power_director() -> void:
+	var d: PowerDirector = main.powers
+	var p: Fighter = main.player
+	var f: Fighter = main.foe
+	ok(d.fxs.has(p) and d.fxs.has(f), "cada luchador tiene su habilidad cargada")
+	ok((d.fxs[p] as PowerFx).move_name == "power_pulso" and (d.fxs[f] as PowerFx).move_name == "power_brasa",
+		"Nico → Pulso Prismático · Ceniza → Erupción de Brasas")
+	main.start_fight()
+	main.phase = "fight"
+	main.scripted = true
+	ok(d.frac(p) == 0.0 and not d.is_ready(p), "la energía empieza vacía")
+	# golpear carga energía a ambos
+	_place(p, f, 1.2)
+	p.start_move("jab")
+	_run(40)
+	ok(d.frac(p) > 0.0 and d.frac(f) > 0.0, "un golpe carga energía al que pega y al que recibe (%.2f / %.2f)" % [d.frac(p), d.frac(f)])
+	# sin energía no se lanza
+	_run(60)
+	p.ctrl.power = true
+	_run(5)
+	ok(p.move.get("name", "") != "power_pulso", "sin la barra llena no se lanza")
+	# barra llena → Pulso Prismático golpea a distancia y rompe la guardia
+	_place(p, f, 3.0)
+	_run(10)
+	d.meter[p] = PowerDirector.MAX
+	ok(d.is_ready(p), "barra llena: poder listo")
+	f.ctrl.guard = true
+	main._hit_log.clear()
+	var hp0 := f.hp
+	p.ctrl.power = true
+	_run(2)
+	ok(p.move.get("name", "") == "power_pulso", "el botón lanza el movimiento del poder")
+	ok(d.frac(p) == 0.0, "lanzar gasta toda la barra")
+	_run(60, func(_i): f.ctrl.guard = true)
+	var hits: Array = main._hit_log.filter(func(h): return h.get("power", false))
+	ok(hits.size() == 1, "el poder conecta una sola vez a 3 m (%d)" % hits.size())
+	if hits.size() == 1:
+		ok(hits[0].result == "guard_break", "el pulso rompe la guardia (%s)" % hits[0].result)
+	f.ctrl.guard = false
+	_run(120)
+	# Erupción de Brasas: imparable aunque se cubra
+	_place(p, f, 3.2)
+	_run(10)
+	d.meter[f] = PowerDirector.MAX
+	main._hit_log.clear()
+	hp0 = p.hp
+	f.ctrl.power = true
+	_run(90, func(_i): p.ctrl.guard = true)
+	hits = main._hit_log.filter(func(h): return h.get("power", false))
+	ok(hits.size() == 1 and hits[0].result == "hit", "la erupción atraviesa la guardia")
+	ok(p.hp < hp0 - 15.0, "la erupción hace daño fuerte (%.0f)" % (hp0 - p.hp))
+	ok(d.frac(f) == 0.0, "el poder no recarga a quien lo lanza")
+	p.ctrl.guard = false
+	_run(150)
+	# si le golpean durante la carga, el poder se cancela
+	_place(p, f, 1.1)
+	_run(10)
+	d.meter[f] = PowerDirector.MAX
+	f.ctrl.power = true
+	_run(3)
+	ok(d.is_casting(f), "Ceniza está cargando la erupción")
+	main._hit_log.clear()
+	p.start_move("jab")
+	_run(60)
+	var interrupted: bool = main._hit_log.filter(func(h): return h.get("power", false)).is_empty()
+	ok(interrupted and not (d.fxs[f] as PowerFx).playing, "un golpe durante la carga cancela el poder")
+	_run(120)
+	# la IA usa su poder cuando lo tiene
+	main.scripted = false
+	main.start_fight()
+	main._set_phase("fight")
+	_place(p, f, 2.6)
+	var used := false
+	for i in 60 * 8:
+		d.meter[f] = PowerDirector.MAX if not used else d.meter[f]
+		p.ctrl.move = Vector3.ZERO
+		p.ctrl.guard = false
+		main.sim_step(1.0 / 60.0)
+		used = used or f.move.get("name", "") == "power_brasa"
+		if used or main.phase != "fight":
+			break
+	ok(used, "la IA lanza su poder cuando la barra está llena")
+	main.scripted = true
+	main.start_fight()
+	main.phase = "fight"

@@ -1,0 +1,277 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://powers/nico/pulso_prismatico/pulso_prismatico.gd" id="1_g8j3m"]
+[ext_resource type="Material" path="res://powers/nico/pulso_prismatico/materials/frame_a.tres" id="2_jwnpo"]
+[ext_resource type="ArrayMesh" path="res://powers/shared/meshes/hex_frame.res" id="3_kc3o2"]
+[ext_resource type="Material" path="res://powers/nico/pulso_prismatico/materials/frame_b.tres" id="4_qt6c2"]
+[ext_resource type="Material" path="res://powers/nico/pulso_prismatico/materials/pulse_core.tres" id="5_0ill8"]
+[ext_resource type="SphereMesh" path="res://powers/nico/pulso_prismatico/core_sphere.tres" id="6_8udbt"]
+[ext_resource type="Material" path="res://powers/nico/pulso_prismatico/materials/shard_orbit.tres" id="7_efeuo"]
+[ext_resource type="ArrayMesh" path="res://powers/shared/meshes/crystal_shard.res" id="8_rixdh"]
+[ext_resource type="Material" path="res://powers/nico/pulso_prismatico/particles/in_sparks.tres" id="9_lq10v"]
+[ext_resource type="Material" path="res://powers/nico/pulso_prismatico/materials/in_spark.tres" id="10_3ekyy"]
+[ext_resource type="Material" path="res://powers/nico/pulso_prismatico/materials/muzzle.tres" id="11_gah07"]
+[ext_resource type="Material" path="res://powers/nico/pulso_prismatico/materials/lance.tres" id="12_n1eny"]
+[ext_resource type="ArrayMesh" path="res://powers/shared/meshes/lance.res" id="13_gtoed"]
+[ext_resource type="Material" path="res://powers/nico/pulso_prismatico/particles/streaks.tres" id="14_yh3qx"]
+[ext_resource type="Material" path="res://powers/nico/pulso_prismatico/materials/streak.tres" id="15_1i7w3"]
+[ext_resource type="Script" path="res://powers/shared/scripts/ribbon_trail.gd" id="16_ybrev"]
+[ext_resource type="Material" path="res://powers/nico/pulso_prismatico/materials/ribbon.tres" id="17_0i7up"]
+[ext_resource type="Material" path="res://powers/nico/pulso_prismatico/materials/ring_0.tres" id="18_wt5fx"]
+[ext_resource type="Material" path="res://powers/nico/pulso_prismatico/materials/ring_1.tres" id="19_boww4"]
+[ext_resource type="Material" path="res://powers/nico/pulso_prismatico/materials/ring_2.tres" id="20_clt8e"]
+[ext_resource type="Material" path="res://powers/nico/pulso_prismatico/materials/hit_core.tres" id="21_e0mq8"]
+[ext_resource type="Material" path="res://powers/nico/pulso_prismatico/particles/shard_burst.tres" id="22_1mllq"]
+[ext_resource type="ArrayMesh" path="res://powers/nico/pulso_prismatico/shard_burst_mesh.tres" id="23_j5cva"]
+[ext_resource type="Material" path="res://powers/nico/pulso_prismatico/particles/sparks.tres" id="24_j150e"]
+[ext_resource type="Material" path="res://powers/nico/pulso_prismatico/materials/hit_spark.tres" id="25_ikdbc"]
+[ext_resource type="Material" path="res://powers/nico/pulso_prismatico/materials/ground_grid.tres" id="26_ny0ne"]
+[ext_resource type="AudioStream" path="res://powers/nico/pulso_prismatico/audio/charge.wav" id="27_u414b"]
+[ext_resource type="AudioStream" path="res://powers/nico/pulso_prismatico/audio/release.wav" id="28_0l26e"]
+[ext_resource type="AudioStream" path="res://powers/nico/pulso_prismatico/audio/impact.wav" id="29_cj1fo"]
+[ext_resource type="AnimationLibrary" path="res://powers/nico/pulso_prismatico/pulso_prismatico_anim.tres" id="30_xfsu1"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_adw4o"]
+material = ExtResource("10_3ekyy")
+
+[sub_resource type="QuadMesh" id="QuadMesh_5oi0s"]
+material = ExtResource("15_1i7w3")
+
+[sub_resource type="Curve" id="Curve_xruhv"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="QuadMesh" id="QuadMesh_l7guf"]
+material = ExtResource("25_ikdbc")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_uxnrj"]
+size = Vector2(3.6, 3.6)
+
+[node name="PulsoPrismatico" type="Node3D" unique_id=704290083]
+script = ExtResource("1_g8j3m")
+
+[node name="Charge" type="Node3D" parent="." unique_id=1716128491]
+top_level = true
+
+[node name="FrameA" type="MeshInstance3D" parent="Charge" unique_id=1895513341]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0, 0, -0.1)
+material_override = ExtResource("2_jwnpo")
+cast_shadow = 0
+mesh = ExtResource("3_kc3o2")
+
+[node name="FrameB" type="MeshInstance3D" parent="Charge" unique_id=927667409]
+transform = Transform3D(0.32, 0, 0, 0, 0.32, 0, 0, 0, 0.32, 0, 0, -0.17)
+material_override = ExtResource("4_qt6c2")
+cast_shadow = 0
+mesh = ExtResource("3_kc3o2")
+
+[node name="Core" type="MeshInstance3D" parent="Charge" unique_id=246389087]
+transform = Transform3D(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.06)
+material_override = ExtResource("5_0ill8")
+cast_shadow = 0
+mesh = ExtResource("6_8udbt")
+
+[node name="Shards" type="Node3D" parent="Charge" unique_id=551146505]
+
+[node name="Shard0" type="MeshInstance3D" parent="Charge/Shards" unique_id=1117328892]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+material_override = ExtResource("7_efeuo")
+cast_shadow = 0
+mesh = ExtResource("8_rixdh")
+
+[node name="Shard1" type="MeshInstance3D" parent="Charge/Shards" unique_id=1325085044]
+transform = Transform3D(0.075, 0, 0, 0, 0.075, 0, 0, 0, 0.075, 0, 0, 0)
+material_override = ExtResource("7_efeuo")
+cast_shadow = 0
+mesh = ExtResource("8_rixdh")
+
+[node name="Shard2" type="MeshInstance3D" parent="Charge/Shards" unique_id=1397356775]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+material_override = ExtResource("7_efeuo")
+cast_shadow = 0
+mesh = ExtResource("8_rixdh")
+
+[node name="Shard3" type="MeshInstance3D" parent="Charge/Shards" unique_id=868379480]
+transform = Transform3D(0.075, 0, 0, 0, 0.075, 0, 0, 0, 0.075, 0, 0, 0)
+material_override = ExtResource("7_efeuo")
+cast_shadow = 0
+mesh = ExtResource("8_rixdh")
+
+[node name="Shard4" type="MeshInstance3D" parent="Charge/Shards" unique_id=1802953249]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+material_override = ExtResource("7_efeuo")
+cast_shadow = 0
+mesh = ExtResource("8_rixdh")
+
+[node name="Shard5" type="MeshInstance3D" parent="Charge/Shards" unique_id=1018519044]
+transform = Transform3D(0.075, 0, 0, 0, 0.075, 0, 0, 0, 0.075, 0, 0, 0)
+material_override = ExtResource("7_efeuo")
+cast_shadow = 0
+mesh = ExtResource("8_rixdh")
+
+[node name="InSparks" type="GPUParticles3D" parent="Charge" unique_id=1328898139]
+cast_shadow = 0
+emitting = false
+amount = 30
+lifetime = 0.3
+visibility_aabb = AABB(-5, -1, -5, 10, 7, 10)
+local_coords = true
+process_material = ExtResource("9_lq10v")
+draw_pass_1 = SubResource("QuadMesh_adw4o")
+
+[node name="Light" type="OmniLight3D" parent="Charge" unique_id=1445766448]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.1)
+visible = false
+light_color = Color(0.4, 0.85, 1, 1)
+light_energy = 0.0
+light_specular = 0.3
+omni_range = 2.8
+omni_attenuation = 1.6
+
+[node name="Release" type="Node3D" parent="." unique_id=1410663423]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.45, -0.5)
+
+[node name="Muzzle" type="MeshInstance3D" parent="Release" unique_id=1528715126]
+transform = Transform3D(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+material_override = ExtResource("11_gah07")
+cast_shadow = 0
+mesh = ExtResource("3_kc3o2")
+
+[node name="Lance" type="MeshInstance3D" parent="Release" unique_id=197745360]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 3, 0, 0, 0)
+material_override = ExtResource("12_n1eny")
+cast_shadow = 0
+mesh = ExtResource("13_gtoed")
+
+[node name="Streaks" type="GPUParticles3D" parent="Release" unique_id=491251933]
+cast_shadow = 0
+emitting = false
+amount = 26
+lifetime = 0.35
+one_shot = true
+explosiveness = 0.9
+visibility_aabb = AABB(-5, -1, -5, 10, 7, 10)
+process_material = ExtResource("14_yh3qx")
+draw_pass_1 = SubResource("QuadMesh_5oi0s")
+
+[node name="Flash" type="OmniLight3D" parent="Release" unique_id=1227468022]
+visible = false
+light_color = Color(0.55, 0.9, 1, 1)
+light_energy = 0.0
+light_specular = 0.3
+omni_attenuation = 1.6
+
+[node name="Ribbons" type="Node3D" parent="." unique_id=668364039]
+
+[node name="Ribbon0" type="Node3D" parent="Ribbons" unique_id=1846146454]
+script = ExtResource("16_ybrev")
+material = ExtResource("17_0i7up")
+max_points = 16
+lifetime = 0.3
+width = 0.035
+width_curve = SubResource("Curve_xruhv")
+min_step = 0.03
+emitting = false
+
+[node name="Ribbon1" type="Node3D" parent="Ribbons" unique_id=833272288]
+script = ExtResource("16_ybrev")
+material = ExtResource("17_0i7up")
+max_points = 16
+lifetime = 0.3
+width = 0.035
+width_curve = SubResource("Curve_xruhv")
+min_step = 0.03
+emitting = false
+
+[node name="Ribbon2" type="Node3D" parent="Ribbons" unique_id=154140876]
+script = ExtResource("16_ybrev")
+material = ExtResource("17_0i7up")
+max_points = 16
+lifetime = 0.3
+width = 0.035
+width_curve = SubResource("Curve_xruhv")
+min_step = 0.03
+emitting = false
+
+[node name="Hit" type="Node3D" parent="." unique_id=520519407]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+
+[node name="Ring0" type="MeshInstance3D" parent="Hit" unique_id=566525383]
+transform = Transform3D(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.2, 0)
+material_override = ExtResource("18_wt5fx")
+cast_shadow = 0
+mesh = ExtResource("3_kc3o2")
+
+[node name="Ring1" type="MeshInstance3D" parent="Hit" unique_id=444879134]
+transform = Transform3D(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.2, 0)
+material_override = ExtResource("19_boww4")
+cast_shadow = 0
+mesh = ExtResource("3_kc3o2")
+
+[node name="Ring2" type="MeshInstance3D" parent="Hit" unique_id=1583921418]
+transform = Transform3D(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.2, 0)
+material_override = ExtResource("20_clt8e")
+cast_shadow = 0
+mesh = ExtResource("3_kc3o2")
+
+[node name="HitCore" type="MeshInstance3D" parent="Hit" unique_id=367873044]
+transform = Transform3D(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.2, 0)
+material_override = ExtResource("21_e0mq8")
+cast_shadow = 0
+mesh = ExtResource("6_8udbt")
+
+[node name="ShardBurst" type="GPUParticles3D" parent="Hit" unique_id=1219786184]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+cast_shadow = 0
+emitting = false
+amount = 24
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+visibility_aabb = AABB(-4, -2, -4, 8, 6, 8)
+process_material = ExtResource("22_1mllq")
+draw_pass_1 = ExtResource("23_j5cva")
+
+[node name="Sparks" type="GPUParticles3D" parent="Hit" unique_id=1229628097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+cast_shadow = 0
+emitting = false
+amount = 36
+lifetime = 0.42
+one_shot = true
+explosiveness = 1.0
+visibility_aabb = AABB(-5, -1, -5, 10, 7, 10)
+process_material = ExtResource("24_j150e")
+draw_pass_1 = SubResource("QuadMesh_l7guf")
+
+[node name="Grid" type="MeshInstance3D" parent="Hit" unique_id=1674511797]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+material_override = ExtResource("26_ny0ne")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_uxnrj")
+
+[node name="Light" type="OmniLight3D" parent="Hit" unique_id=899955821]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+visible = false
+light_color = Color(0.45, 0.85, 1, 1)
+light_energy = 0.0
+light_specular = 0.3
+omni_range = 6.0
+omni_attenuation = 1.6
+
+[node name="ChargeSfx" type="AudioStreamPlayer3D" parent="." unique_id=566522014]
+stream = ExtResource("27_u414b")
+unit_size = 6.0
+
+[node name="ReleaseSfx" type="AudioStreamPlayer3D" parent="." unique_id=329752349]
+stream = ExtResource("28_0l26e")
+unit_size = 6.0
+
+[node name="ImpactSfx" type="AudioStreamPlayer3D" parent="." unique_id=869228317]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -3)
+stream = ExtResource("29_cj1fo")
+unit_size = 6.0
+
+[node name="Anim" type="AnimationPlayer" parent="." unique_id=758029185]
+callback_mode_method = 1
+libraries/ = ExtResource("30_xfsu1")

@@ -22,6 +22,25 @@ var anchor: Node3D
 var origin := Vector3.ZERO
 var direction := Vector3.FORWARD
 var playing := false
+var has_released := false           ## ya salió: no se puede cancelar
+var reach := 3.5                    ## distancia al objetivo (la usa quien apunta)
+
+## --- Golpe que describe el efecto (lo aplica PowerDirector, no el efecto) ---
+## Cada habilidad fija sus valores en _init(). Zona de impacto: círculo de
+## hit_radius alrededor del punto de impact y, si line_width > 0, el pasillo
+## desde el lanzador hasta ese punto.
+var title := ""                     ## nombre que se muestra al lanzarlo
+var move_name := ""                 ## pose de lanzamiento (PowerMoves)
+var damage := 20.0
+var level := 3
+var push := 1.5
+var react := ""                     ## reacción forzada ("" = la del golpe)
+var unblockable := false
+var guard_break := false
+var hit_radius := 1.2
+var line_width := 0.0
+var aim_assist := false             ## true: reach se ajusta a la distancia del rival
+var manual_clock := false           ## true: el combate avanza la línea de tiempo (tick)
 
 
 static func particle_ratio() -> float:
@@ -31,18 +50,54 @@ static func particle_ratio() -> float:
 func _ready() -> void:
 	if anchor_path != NodePath():
 		anchor = get_node_or_null(anchor_path) as Node3D
+	released.connect(func(_o, _d): has_released = true)
 
 
 ## Lanza el efecto desde origin hacia direction (plano XZ).
 func play(from: Vector3, dir: Vector3) -> void:
+	aim(from, dir)
+	playing = true
+	has_released = false
+	_apply_quality()
+	_start()
+
+
+## Reorienta el efecto (mientras carga, el lanzador aún puede girar).
+func aim(from: Vector3, dir: Vector3) -> void:
 	origin = from
 	dir.y = 0.0
 	direction = dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD
 	global_position = from
 	look_at(from + direction, Vector3.UP)
-	playing = true
-	_apply_quality()
-	_start()
+
+
+## Corta el efecto antes de soltarlo (el lanzador recibió un golpe).
+## El combate lleva su propio reloj (cámara lenta, pruebas sin pantalla): con
+## esto la línea de tiempo «Anim» solo avanza cuando se llama a tick().
+func use_manual_clock(on: bool) -> void:
+	manual_clock = on
+	var a := get_node_or_null("Anim") as AnimationPlayer
+	if a:
+		a.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if on \
+			else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+
+
+func tick(delta: float) -> void:
+	if manual_clock and playing:
+		var a := get_node_or_null("Anim") as AnimationPlayer
+		if a and a.is_playing():
+			a.advance(delta)
+
+
+func cancel() -> void:
+	if not playing:
+		return
+	playing = false
+	_cancel()
+
+
+func _cancel() -> void:
+	visible = false
 
 
 ## Coste por calidad: cada habilidad lo concreta.

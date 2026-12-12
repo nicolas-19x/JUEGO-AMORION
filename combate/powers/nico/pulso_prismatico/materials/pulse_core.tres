@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://powers/shared/shaders/vfx_energy_core.gdshader" id="1_0xmal"]
+[ext_resource type="Texture2D" path="res://powers/shared/textures/noise_fbm.png" id="2_fawu0"]
+[ext_resource type="Texture2D" path="res://powers/nico/pulso_ramp.tres" id="3_mqe2r"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_0xmal")
+shader_parameter/noise_tex = ExtResource("2_fawu0")
+shader_parameter/ramp = ExtResource("3_mqe2r")
+shader_parameter/intensity = 1.6
+shader_parameter/boil = 0.05
+shader_parameter/pulse = null
+shader_parameter/collapse = null

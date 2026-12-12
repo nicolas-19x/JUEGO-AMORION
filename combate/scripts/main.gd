@@ -23,6 +23,7 @@ var player: Fighter
 var foe: Fighter
 var cam: CombatCamera
 var fx: ImpactFx
+var powers: PowerDirector
 var ai: AiBrain
 var touch: TouchControls
 var hud: Control
@@ -102,6 +103,11 @@ func _ready() -> void:
 		f.guard_crushed.connect(_on_guard_crushed)
 	fx = ImpactFx.new()
 	world.add_child(fx)
+	powers = PowerDirector.new()
+	powers.name = "Poderes"
+	world.add_child(powers)
+	powers.setup([player, foe], _on_hit, _crush_props)
+	powers.cast_started.connect(_on_power_cast)
 	cam = CombatCamera.new()
 	world.add_child(cam)
 	cam.player = player
@@ -154,10 +160,13 @@ func sim_step(delta: float) -> void:
 		pass
 	elif phase == "fight":
 		_player_input()
+		ai.power_ready = powers.is_ready(foe)
 		ai.update(delta)
 	else:
 		_idle_ctrl(player)
 		_idle_ctrl(foe)
+	if phase == "fight" or phase == "ko":
+		powers.step(delta)
 	player.step(delta)
 	foe.step(delta)
 	_check_hits(player, foe, delta)
@@ -171,6 +180,8 @@ func sim_step(delta: float) -> void:
 	touch.counter_glow = phase == "fight" and player.counter_t > 0.0
 	touch.special_visible = phase == "fight" and player.can_act() and foe.is_vulnerable_to_special() \
 		and player.global_position.distance_to(foe.global_position) < 2.2
+	touch.power_frac = powers.frac(player)
+	touch.power_ready = phase == "fight" and powers.is_ready(player)
 	_record()
 	if phase == "ko" and phase_t > 2.6:
 		if _rec.size() > 60 and not scripted:
@@ -195,6 +206,7 @@ func _record() -> void:
 
 
 func _start_replay() -> void:
+	powers.reset()
 	_set_phase("replay")
 	Engine.time_scale = 1.0
 	slowmo_t = 0.0
@@ -316,6 +328,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_on_dodge_down()
 		KEY_I:
 			player.ctrl.special = true
+		KEY_O:
+			_on_power()
 		KEY_ESCAPE, KEY_P:
 			_toggle_pause()
 
@@ -362,6 +376,20 @@ func _on_guard_up() -> void:
 func _on_special() -> void:
 	if phase == "fight":
 		player.ctrl.special = true
+
+
+func _on_power() -> void:
+	if phase == "fight":
+		player.ctrl.power = true
+
+
+## Un luchador empieza a cargar su poder: nombre en pantalla y vibración.
+func _on_power_cast(f: Fighter) -> void:
+	var p: PowerFx = powers.fxs[f]
+	_flash_text(p.title)
+	cam.kick_fov(2.0)
+	if f == player:
+		Haptics.play("medium", false)
 
 
 # ---------------------------------------------------------------------------
@@ -428,6 +456,7 @@ func _hit_audio(info: Dictionary, lvl: int) -> void:
 
 
 func _on_evade(who: Fighter, attacker: Fighter) -> void:
+	powers.gain(who, PowerDirector.GAIN_EVADE)
 	attacker.evaded = true
 	who.counter_t = 0.75
 	Sfx.play("whoosh_p", -3.0, 0.8)
@@ -460,6 +489,13 @@ func _flash_text(t: String) -> void:
 
 func _on_hit(info: Dictionary, lv: Vector3) -> void:
 	_hit_log.append(info)
+	powers.on_hit(info)
+	if info.get("power", false) and info.result in ["hit", "guard_break"]:
+		# impacto de poder: cámara lenta corta y sacudida fuerte
+		cam.add_trauma(0.45)
+		cam.kick_fov(5.0)
+		Engine.time_scale = 0.4
+		slowmo_t = 0.32
 	if info.result == "hit":
 		var d := lv.normalized() if lv.length() > 0.1 else Vector3.FORWARD
 		_frame_hits.append({"point": info.point, "dir": d, "level": int(info.level), "region": info.get("region", "")})
@@ -759,6 +795,7 @@ func _enter_menu() -> void:
 	foe.reset(Vector3(0.5, 0, -0.9), Vector3(-0.5, 0, 0.9))
 	arena.reset_props()
 	fx.clear_stains()
+	powers.reset()
 	cam.cine_t = -1.0
 	_menu_root.visible = true
 	_result_root.visible = false
@@ -790,6 +827,7 @@ func start_fight() -> void:
 	foe.reset(Vector3(0, 0, -1.5), Vector3(0, 0, 1))
 	arena.reset_props()
 	fx.clear_stains()
+	powers.reset()
 	_rec.clear()
 	cam.replay_mode = false
 	cam.shot_t = -1.0
@@ -865,6 +903,7 @@ func _build_ui() -> void:
 	touch.guard_down.connect(_on_guard_down)
 	touch.guard_up.connect(_on_guard_up)
 	touch.special_down.connect(_on_special)
+	touch.power_down.connect(_on_power)
 	touch.pause_down.connect(_toggle_pause)
 
 	_banner = _label("", 64, Color(1, 0.94, 0.86))
@@ -1235,8 +1274,17 @@ func _draw_hud() -> void:
 		var px := x0 if left else x0 + w - pw
 		_bar(px, y + 21, pw, 6, 1.0, Color(0.05, 0.04, 0.06, 0.5), left, 4)
 		_bar(px, y + 21, pw, 6, pf, pc, left, 4)
+		# energía del poder: barra bajo el equilibrio; brilla al llenarse
+		var ef := powers.frac(f)
+		var ew := w * 0.6
+		var ex := x0 if left else x0 + w - ew
+		var ec := Color(0.35, 0.85, 1.0) if left else Color(1.0, 0.5, 0.16)
+		if ef >= 1.0:
+			ec = ec.lerp(Color(1, 1, 1), 0.35 + 0.35 * sin(Time.get_ticks_msec() * 0.012))
+		_bar(ex, y + 31, ew, 7, 1.0, Color(0.05, 0.04, 0.06, 0.5), left, 4)
+		_bar(ex, y + 31, ew, 7, ef, ec, left, 4)
 		var name_x := x0 if left else x0 + w - font.get_string_size(f.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-		hud.draw_string(font, Vector2(name_x, y + 50), f.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1, 0.93, 0.85, 0.9))
+		hud.draw_string(font, Vector2(name_x, y + 60), f.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1, 0.93, 0.85, 0.9))
 	if _combo_show > 0.0:
 		_combo_show -= get_physics_process_delta_time()
 		if _combo_n >= 2:

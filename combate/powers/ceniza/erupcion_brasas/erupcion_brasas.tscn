@@ -63,49 +63,49 @@ material = ExtResource("25_843xe")
 [sub_resource type="QuadMesh" id="QuadMesh_gxmjt"]
 material = ExtResource("27_31by0")
 
-[node name="ErupcionBrasas" type="Node3D" unique_id=42485046]
+[node name="ErupcionBrasas" type="Node3D" unique_id=507631006]
 script = ExtResource("1_n1y5i")
 
-[node name="Charge" type="Node3D" parent="." unique_id=1851345859]
+[node name="Charge" type="Node3D" parent="." unique_id=255489426]
 top_level = true
 
-[node name="Orb" type="MeshInstance3D" parent="Charge" unique_id=1220353584]
+[node name="Orb" type="MeshInstance3D" parent="Charge" unique_id=865636296]
 transform = Transform3D(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 material_override = ExtResource("2_c055i")
 cast_shadow = 0
 mesh = ExtResource("3_x6j1c")
 
-[node name="Haze" type="MeshInstance3D" parent="Charge" unique_id=1318214518]
+[node name="Haze" type="MeshInstance3D" parent="Charge" unique_id=1368538830]
 transform = Transform3D(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 sorting_offset = -2.0
 material_override = ExtResource("4_6ejke")
 cast_shadow = 0
 mesh = ExtResource("3_x6j1c")
 
-[node name="Spin" type="Node3D" parent="Charge" unique_id=1146159804]
+[node name="Spin" type="Node3D" parent="Charge" unique_id=1980036161]
 
-[node name="Ribbon0" type="Node3D" parent="Charge/Spin" unique_id=772475203]
+[node name="Ribbon0" type="Node3D" parent="Charge/Spin" unique_id=192893709]
 script = ExtResource("5_6fry4")
 material = ExtResource("6_2cvhy")
 lifetime = 0.22
 width = 0.11
 width_curve = SubResource("Curve_1bf0i")
 
-[node name="Ribbon1" type="Node3D" parent="Charge/Spin" unique_id=753553182]
+[node name="Ribbon1" type="Node3D" parent="Charge/Spin" unique_id=440342033]
 script = ExtResource("5_6fry4")
 material = ExtResource("6_2cvhy")
 lifetime = 0.22
 width = 0.11
 width_curve = SubResource("Curve_1bf0i")
 
-[node name="Ribbon2" type="Node3D" parent="Charge/Spin" unique_id=922334864]
+[node name="Ribbon2" type="Node3D" parent="Charge/Spin" unique_id=1046071103]
 script = ExtResource("5_6fry4")
 material = ExtResource("6_2cvhy")
 lifetime = 0.22
 width = 0.11
 width_curve = SubResource("Curve_1bf0i")
 
-[node name="InEmbers" type="GPUParticles3D" parent="Charge" unique_id=601964278]
+[node name="InEmbers" type="GPUParticles3D" parent="Charge" unique_id=540667602]
 cast_shadow = 0
 emitting = false
 amount = 40
@@ -115,7 +115,7 @@ local_coords = true
 process_material = ExtResource("7_aspj1")
 draw_pass_1 = SubResource("QuadMesh_nt406")
 
-[node name="Light" type="OmniLight3D" parent="Charge" unique_id=1464077007]
+[node name="Light" type="OmniLight3D" parent="Charge" unique_id=249614135]
 visible = false
 light_color = Color(1, 0.5, 0.18, 1)
 light_energy = 0.0
@@ -123,35 +123,35 @@ light_specular = 0.3
 omni_range = 3.2
 omni_attenuation = 1.6
 
-[node name="CasterGlow" type="MeshInstance3D" parent="." unique_id=121352987]
+[node name="CasterGlow" type="MeshInstance3D" parent="." unique_id=1720416751]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.018, 0)
 material_override = ExtResource("9_mkbsj")
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_d4q8a")
 
-[node name="Release" type="Node3D" parent="." unique_id=2080631661]
+[node name="Release" type="Node3D" parent="." unique_id=1704984570]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.42, -0.45)
 
-[node name="Ring" type="MeshInstance3D" parent="Release" unique_id=528181801]
+[node name="Ring" type="MeshInstance3D" parent="Release" unique_id=201157509]
 transform = Transform3D(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 material_override = ExtResource("10_ppbkc")
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_srfy3")
 
-[node name="Vortex" type="Node3D" parent="Release" unique_id=1612747227]
+[node name="Vortex" type="Node3D" parent="Release" unique_id=2123055046]
 transform = Transform3D(0.35, 0, 0, 0, 0.34102952, 0.22495106, 0, -0.07873287, 0.97437006, 0, 0, 0)
 
-[node name="Tongues" type="MeshInstance3D" parent="Release/Vortex" unique_id=685700185]
+[node name="Tongues" type="MeshInstance3D" parent="Release/Vortex" unique_id=987501095]
 material_override = ExtResource("11_cep64")
 cast_shadow = 0
 mesh = ExtResource("12_jjipg")
 
-[node name="Core" type="MeshInstance3D" parent="Release/Vortex" unique_id=1083596282]
+[node name="Core" type="MeshInstance3D" parent="Release/Vortex" unique_id=403046881]
 material_override = ExtResource("13_qchf6")
 cast_shadow = 0
 mesh = ExtResource("14_fr0yp")
 
-[node name="Streaks" type="GPUParticles3D" parent="Release/Vortex" unique_id=1850181738]
+[node name="Streaks" type="GPUParticles3D" parent="Release/Vortex" unique_id=1906788565]
 cast_shadow = 0
 emitting = false
 amount = 34
@@ -162,7 +162,7 @@ visibility_aabb = AABB(-5, -1, -5, 10, 7, 10)
 process_material = ExtResource("15_2ilcq")
 draw_pass_1 = SubResource("QuadMesh_obo3w")
 
-[node name="Flash" type="OmniLight3D" parent="Release" unique_id=2141099726]
+[node name="Flash" type="OmniLight3D" parent="Release" unique_id=921357250]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
 visible = false
 light_color = Color(1, 0.62, 0.3, 1)
@@ -171,34 +171,34 @@ light_specular = 0.3
 omni_range = 6.0
 omni_attenuation = 1.6
 
-[node name="Erupt" type="Node3D" parent="." unique_id=1870620071]
+[node name="Erupt" type="Node3D" parent="." unique_id=1712847016]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.5)
 
-[node name="Horns" type="MeshInstance3D" parent="Erupt" unique_id=538545421]
+[node name="Horns" type="MeshInstance3D" parent="Erupt" unique_id=1920491152]
 transform = Transform3D(0.6, 0, 0, 0, 0, 0, 0, 0, 0.6, 0, 0, 0)
 material_override = ExtResource("17_4oyiv")
 cast_shadow = 0
 mesh = ExtResource("18_518a4")
 
-[node name="Column" type="MeshInstance3D" parent="Erupt" unique_id=238658893]
+[node name="Column" type="MeshInstance3D" parent="Erupt" unique_id=1784000422]
 transform = Transform3D(1.5, 0, 0, 0, -6.556708e-08, 0, 0, 1.5, 0, 0, 0, 0)
 material_override = ExtResource("19_7j5qr")
 cast_shadow = 0
 mesh = ExtResource("14_fr0yp")
 
-[node name="GroundRing" type="MeshInstance3D" parent="Erupt" unique_id=1031356225]
+[node name="GroundRing" type="MeshInstance3D" parent="Erupt" unique_id=2130023391]
 transform = Transform3D(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.04, 0)
 material_override = ExtResource("20_bugn4")
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_4oqv0")
 
-[node name="Scorch" type="MeshInstance3D" parent="Erupt" unique_id=299390410]
+[node name="Scorch" type="MeshInstance3D" parent="Erupt" unique_id=1568114517]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.022, 0)
 material_override = ExtResource("21_p5kki")
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_3tdye")
 
-[node name="Sparks" type="GPUParticles3D" parent="Erupt" unique_id=1795236126]
+[node name="Sparks" type="GPUParticles3D" parent="Erupt" unique_id=1385589805]
 cast_shadow = 0
 emitting = false
 amount = 70
@@ -210,7 +210,7 @@ visibility_aabb = AABB(-5, -1, -5, 10, 7, 10)
 process_material = ExtResource("22_861cf")
 draw_pass_1 = SubResource("QuadMesh_vd22q")
 
-[node name="Embers" type="GPUParticles3D" parent="Erupt" unique_id=215768128]
+[node name="Embers" type="GPUParticles3D" parent="Erupt" unique_id=1916011]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 cast_shadow = 0
 emitting = false
@@ -223,7 +223,7 @@ visibility_aabb = AABB(-5, -1, -5, 10, 7, 10)
 process_material = ExtResource("24_pj4j5")
 draw_pass_1 = SubResource("QuadMesh_iltxb")
 
-[node name="Smoke" type="GPUParticles3D" parent="Erupt" unique_id=1502357474]
+[node name="Smoke" type="GPUParticles3D" parent="Erupt" unique_id=375419999]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 sorting_offset = -1.0
 cast_shadow = 0
@@ -237,7 +237,7 @@ visibility_aabb = AABB(-5, -1, -5, 10, 7, 10)
 process_material = ExtResource("26_6u6b0")
 draw_pass_1 = SubResource("QuadMesh_gxmjt")
 
-[node name="Light" type="OmniLight3D" parent="Erupt" unique_id=895342308]
+[node name="Light" type="OmniLight3D" parent="Erupt" unique_id=834474672]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 visible = false
 light_color = Color(1, 0.5, 0.16, 1)
@@ -246,19 +246,19 @@ light_specular = 0.3
 omni_range = 7.0
 omni_attenuation = 1.6
 
-[node name="ChargeSfx" type="AudioStreamPlayer3D" parent="." unique_id=823448194]
+[node name="ChargeSfx" type="AudioStreamPlayer3D" parent="." unique_id=1924365061]
 stream = ExtResource("28_acgu0")
 unit_size = 6.0
 
-[node name="BlastSfx" type="AudioStreamPlayer3D" parent="." unique_id=1824935674]
+[node name="BlastSfx" type="AudioStreamPlayer3D" parent="." unique_id=1659174977]
 stream = ExtResource("29_gepmx")
 unit_size = 6.0
 
-[node name="EruptSfx" type="AudioStreamPlayer3D" parent="." unique_id=604484654]
+[node name="EruptSfx" type="AudioStreamPlayer3D" parent="." unique_id=793050186]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -3.5)
 stream = ExtResource("30_5rl6k")
 unit_size = 6.0
 
-[node name="Anim" type="AnimationPlayer" parent="." unique_id=1921696428]
+[node name="Anim" type="AnimationPlayer" parent="." unique_id=1945784616]
 callback_mode_method = 1
 libraries/ = ExtResource("31_ligpt")

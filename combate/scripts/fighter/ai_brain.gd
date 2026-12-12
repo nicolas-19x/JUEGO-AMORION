@@ -27,6 +27,8 @@ var _guard_until := 0.0
 var _guard_pending := 0.0
 var _t := 0.0
 var _last_hp := 100.0
+var power_ready := false   ## lo pone el juego (PowerDirector.is_ready)
+var _power_seen := -1.0
 
 
 func _init(p_me: Fighter, p_foe: Fighter, p_level: int) -> void:
@@ -73,6 +75,18 @@ func update(delta: float) -> void:
 		mood = "aggressive" if r < _p(0.25, 0.4, 0.5) else ("cautious" if r < 0.6 else "neutral")
 		mood_t = randf_range(1.5, 3.5)
 		pref_range = randf_range(1.55, 2.2)
+
+	# --- poder del jugador: verlo venir y esquivar de lado --------------------
+	if foe.state == "attack" and foe.move.get("power", false) and _power_seen < 0.0:
+		_power_seen = _t
+		if randf() < _p(0.25, 0.5, 0.75):
+			_react_kind = "dodge"
+			# esperar al último momento: la esquiva solo es invulnerable 0.22 s.
+			# La erupción llega a 0.8 s; el pulso, a medio segundo.
+			var hit_t := 0.8 if foe.move.name == "power_brasa" else 0.5
+			_react_at = _t + hit_t - randf_range(0.08, _p(0.4, 0.3, 0.2))
+	if not (foe.state == "attack" and foe.move.get("power", false)):
+		_power_seen = -1.0
 
 	# --- defensa: leer la preparación del golpe del jugador ---------------------
 	if foe.state == "attack" and foe.move.has("hit"):
@@ -132,6 +146,12 @@ func update(delta: float) -> void:
 	if strafe_t <= 0.0:
 		strafe = -strafe if randf() < 0.6 else strafe
 		strafe_t = randf_range(0.9, 2.4)
+
+	# poder: con la energía llena, a media distancia y con el jugador sin cubrirse
+	if power_ready and dist > 1.4 and dist < 4.2 and foe.state != "block" \
+			and randf() < _p(0.004, 0.012, 0.025) * (2.5 if foe.state == "react" else 1.0):
+		c.power = true
+		return
 
 	# remate si el jugador está aturdido
 	if foe.is_vulnerable_to_special() and dist < 2.0 and randf() < _p(0.02, 0.05, 0.12):

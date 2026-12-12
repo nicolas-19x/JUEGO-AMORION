@@ -5,6 +5,13 @@
   vortex_core.glb     cono-tubo del núcleo del vórtice; UV: u alrededor, v a lo largo
   flame_horns.glb     corona de 7 cuernos de fuego curvados que brotan del suelo; UV: v = altura
   energy_shell.glb    esfera geodésica de baja resolución con UV esférica (núcleo de energía)
+  -- Nico («Pulso»): geometría facetada, sombreado plano --
+  crystal_shard.glb   cristal hexagonal bipiramidal, eje largo = Blender Z (= Y en Godot,
+                      el eje que las partículas alinean con la velocidad); UV: v a lo largo
+  lance.glb           lanza prismática hexagonal de 1 m (Blender +Y = -Z en Godot) con punta;
+                      UV: u alrededor, v a lo largo
+  hex_frame.glb       marco hexagonal con grosor en el plano Blender XZ (= XY en Godot, mira
+                      hacia -Z); radio 1; UV: u = vuelta (0..1), v = radial (0 dentro, 1 fuera)
 
 Uso:  /ruta/python-con-bpy powers/tools/blender_meshes.py -- powers/shared/meshes
 """
@@ -21,7 +28,7 @@ def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-def mesh_from(name, verts, faces, uvs):
+def mesh_from(name, verts, faces, uvs, smooth=True):
     """verts: lista de (x,y,z); faces: índices; uvs: un (u,v) por vértice."""
     me = bpy.data.meshes.new(name)
     me.from_pydata(verts, [], faces)
@@ -34,7 +41,7 @@ def mesh_from(name, verts, faces, uvs):
             u_, v_ = uvs[me.loops[li].vertex_index]
             uv.data[li].uv = (u_, 1.0 - v_)
     for p in me.polygons:
-        p.use_smooth = True
+        p.use_smooth = smooth
     ob = bpy.data.objects.new(name, me)
     bpy.context.collection.objects.link(ob)
     return ob
@@ -141,8 +148,75 @@ def shell():
     export("energy_shell", [ob])
 
 
+def shard():
+    reset()
+    sides = 6
+    # anillos (z, radio): punta inferior corta, cintura baja, punta superior larga
+    prof = [(-0.32, 0.0), (0.0, 0.2), (0.14, 0.22), (1.0, 0.0)]
+    verts, uvs, faces = [], [], []
+    for z, r in prof:
+        for i in range(sides + 1):
+            th = (i % sides) * 2 * math.pi / sides + 0.3
+            verts.append((math.cos(th) * r * 1.0, math.sin(th) * r * 0.78, z))
+            uvs.append((i / sides, (z + 0.32) / 1.32))
+    faces = grid_faces(0, sides + 1, len(prof))
+    ob = mesh_from("crystal_shard", verts, faces, uvs, smooth=False)
+    export("crystal_shard", [ob])
+
+
+def lance():
+    reset()
+    sides = 6
+    prof = [(0.0, 0.03), (0.05, 0.075), (0.16, 0.06), (0.5, 0.05), (0.84, 0.05), (0.9, 0.085), (1.0, 0.0)]
+    verts, uvs = [], []
+    for v, r in prof:
+        for i in range(sides + 1):
+            th = (i % sides) * 2 * math.pi / sides
+            verts.append((math.cos(th) * r, v, math.sin(th) * r))
+            uvs.append((i / sides, v))
+    faces = grid_faces(0, sides + 1, len(prof))
+    ob = mesh_from("lance", verts, faces, uvs, smooth=False)
+    export("lance", [ob])
+
+
+def hex_frame():
+    reset()
+    sub = 4                      # tramos por lado: 24 segmentos alrededor
+    n = 6 * sub
+    r_in, r_out, depth = 0.86, 1.0, 0.035
+
+    def hex_pt(k, r):
+        side = k // sub
+        f = (k % sub) / sub
+        a0 = side * math.pi / 3 + math.pi / 6
+        a1 = a0 + math.pi / 3
+        x = (1 - f) * math.cos(a0) + f * math.cos(a1)
+        z = (1 - f) * math.sin(a0) + f * math.sin(a1)
+        return x * r, z * r
+
+    verts, uvs, faces = [], [], []
+    # cuatro anillos de vértices por cara: delante (dentro, fuera), detrás (dentro, fuera)
+    def ring(r, y, v):
+        base = len(verts)
+        for k in range(n + 1):
+            x, z = hex_pt(k % n, r)
+            verts.append((x, y, z))
+            uvs.append((k / n, v))
+        return base
+    fi = ring(r_in, -depth, 0.0)
+    fo = ring(r_out, -depth, 1.0)
+    bi = ring(r_in, depth, 0.0)
+    bo = ring(r_out, depth, 1.0)
+    for a, b in [(fi, fo), (bo, bi), (fo, bo), (bi, fi)]:
+        for k in range(n):
+            faces.append((a + k, a + k + 1, b + k + 1, b + k))
+    ob = mesh_from("hex_frame", verts, faces, uvs, smooth=False)
+    export("hex_frame", [ob])
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    vortex()
-    horns()
-    shell()
+    only = sys.argv[sys.argv.index("--") + 2:] if "--" in sys.argv else []
+    for fn in [vortex, horns, shell, shard, lance, hex_frame]:
+        if not only or fn.__name__ in only:
+            fn()

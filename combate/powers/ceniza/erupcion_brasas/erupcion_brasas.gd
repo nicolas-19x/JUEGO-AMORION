@@ -34,6 +34,18 @@ const ERUPT_T := 0.80
 @onready var erupt_light: OmniLight3D = $Erupt/Light
 @onready var anim: AnimationPlayer = $Anim
 
+func _init() -> void:
+	title = "ERUPCIÓN DE BRASAS"
+	move_name = "power_brasa"
+	damage = 22.0
+	level = 4
+	push = 1.6
+	react = "launch"
+	unblockable = true          # fuego desde el suelo: no se bloquea, se esquiva
+	hit_radius = 1.35
+	line_width = 0.55           # el torbellino también quema por el camino
+
+
 var _t := 0.0
 var _ribbons: Array[RibbonTrail] = []
 var _seed := 0.0
@@ -45,7 +57,9 @@ func _ready() -> void:
 		if c is RibbonTrail:
 			_ribbons.append(c)
 	_set_all_visible(false)
-	anim.animation_finished.connect(func(_n): _done())
+	anim.animation_finished.connect(func(_n):
+		_set_all_visible(false)
+		_done())
 
 
 func _apply_quality() -> void:
@@ -57,6 +71,7 @@ func _apply_quality() -> void:
 
 
 func _start() -> void:
+	visible = true
 	_t = 0.0
 	_seed = randf() * 10.0
 	_set_all_visible(true)
@@ -78,7 +93,8 @@ func _hand_point() -> Vector3:
 func _process(delta: float) -> void:
 	if not playing:
 		return
-	_t += delta
+	# sigue a la línea de tiempo (que puede ir con el reloj del combate)
+	_t = anim.current_animation_position if anim.is_playing() else _t + delta
 	# la carga sigue a la mano
 	charge.global_position = _hand_point()
 	# espirales: radio que se cierra sobre la mano, altura que respira
@@ -139,6 +155,19 @@ func _play_sfx(n: String) -> void:
 	var p := get_node_or_null(n) as AudioStreamPlayer3D
 	if p and p.stream:
 		p.play()
+
+
+func _cancel() -> void:
+	visible = false
+	anim.stop()
+	_set_all_visible(false)
+	in_embers.emitting = false
+	for r in _ribbons:
+		r.emitting = false
+		r.clear()
+	for l in [charge_light, flash, erupt_light]:
+		(l as Light3D).visible = false
+	($ChargeSfx as AudioStreamPlayer3D).stop()
 
 
 func _set_all_visible(v: bool) -> void:

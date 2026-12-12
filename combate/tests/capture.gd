@@ -264,6 +264,33 @@ func _process(_delta: float) -> bool:
 				if frame == 14:
 					_shot("damage_%s_%s_%s" % [args[2] if args.size() > 2 else "3", args[3] if args.size() > 3 else "foe", args[4] if args.size() > 4 else "face"])
 					return true
+		"powers":
+			# combate real: Nico lanza el Pulso Prismático y después Ceniza la Erupción
+			var p = main.player
+			var f = main.foe
+			if frame == 3:
+				main.start_fight()
+				main._set_phase("fight")
+				main.scripted = true
+				main._hint.modulate.a = 0.0
+			if frame == 20:
+				p.reset(Vector3(0, 0, 1.4), Vector3(0, 0, -1))
+				f.reset(Vector3(0, 0, -1.4), Vector3(0, 0, 1))
+			if frame == 50:
+				main.powers.meter[p] = PowerDirector.MAX
+			if frame == 70:
+				main._on_power()
+			if frame == 230:
+				p.reset(Vector3(0.3, 0, 1.5), Vector3(0, 0, -1))
+				f.reset(Vector3(-0.3, 0, -1.6), Vector3(0, 0, 1))
+			if frame == 250:
+				main.powers.meter[f] = PowerDirector.MAX
+			if frame == 262:
+				f.ctrl.power = true
+			if frame == 60 or (frame >= 70 and frame <= 130 and frame % 4 == 0) or (frame >= 262 and frame <= 400 and frame % 6 == 0):
+				_shot("power_%04d" % frame)
+			if frame > 410:
+				return true
 		"fight":
 			if frame == 3:
 				main.difficulty = int(args[2]) if args.size() > 2 else 1

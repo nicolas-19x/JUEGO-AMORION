@@ -38,7 +38,9 @@ Trampas encontradas y resueltas:
 
 ```
 powers/
-  core/power_fx.gd            clase base PowerFx (señales, calidad, play)
+  core/power_fx.gd            clase base PowerFx (señales, calidad, play, datos de golpe)
+  core/power_director.gd      PowerDirector: energía, botón, lanzamiento, daño (lo único que toca el combate)
+  core/power_moves.gd         poses de lanzamiento (power_brasa, power_pulso) para FighterMoves
   shared/
     shaders/                  shaders reutilizables (ver tabla)
     textures/                 ruidos y sprites generados (tools/gen_vfx_textures.py)
@@ -53,8 +55,12 @@ powers/
       materials/*.tres        un material por pieza
       particles/*.tres        un ParticleProcessMaterial por emisor
       audio/*.wav             sonido sintetizado
+  nico/
+    pulso_ramp.tres           paleta de Nico (azul profundo → cian → blanco)
+    pulso_prismatico/         misma estructura que erupcion_brasas
   lab/power_lab.tscn          laboratorio
-  tools/                      generadores (texturas, mallas, sonido, escena)
+  tools/                      generadores (texturas, mallas, sonido, escenas)
+    vfx_builder.gd            base común de los constructores build_*.gd
 ```
 
 **Separación VFX / combate.** Una habilidad nunca toca el combate. El juego la
@@ -67,6 +73,20 @@ instancia, llama a `play(origen, dirección)` y escucha:
 `anchor` es un Node3D que el juego mueve a la mano del luchador; la carga lo
 sigue. La prueba automática comprueba que el script del efecto no menciona
 `Fighter` ni `resolve_hit`.
+
+**Integración en el combate (0.8).** `PowerDirector` (hijo de `main`) es el
+puente: crea una habilidad por luchador según `ABILITIES` (Nico → Pulso,
+Ceniza → Erupción), lleva la **barra de energía** (se llena pegando ×1.8 el daño,
+recibiendo ×1.1, bloqueando, con paradas y esquivas; el propio poder no recarga a
+quien lo lanza), lanza con el botón **PODER** (tecla **O**) cuando está llena,
+pone la pose de `PowerMoves`, apunta al rival y, en `impact`, decide si acierta
+(radio en el punto de impacto o pasillo desde el origen) y llama a
+`resolve_hit` con los datos que declara la habilidad (`damage`, `level`, `push`,
+`react`, `unblockable`, `guard_break`). Si golpean al lanzador antes de soltar,
+el poder se cancela sin restos. La línea de tiempo avanza con el reloj del
+combate (`use_manual_clock` + `tick`): respeta la cámara lenta y las pruebas
+sin pantalla. La IA esquiva poderes según dificultad y usa el suyo cuando lo
+tiene, a media distancia y si el jugador no se cubre.
 
 **Edición.** Toda la temporización vive en el AnimationPlayer `Anim`
 (animación `cast`): escalas, energía de las luces y parámetros de shader
@@ -85,6 +105,10 @@ sin tocar código. `tools/build_erupcion.gd` regenera la escena desde cero
 | `vfx_scorch` | suelo calcinado y brillo bajo el lanzador | grietas al rojo que se enfrían, `pool` = luz falsa del fuego |
 | `vfx_particle_glow` | brasas y chispas | `stretch`: se alargan según su velocidad (estela barata) |
 | `vfx_smoke` | humo/ceniza | mezcla normal, iluminado desde abajo, erosión con la edad |
+| `vfx_crystal` | cristales (orbitan / estallan) | fresnel por faceta + destello, `dissolve` en líneas, color de partícula |
+| `vfx_hex_frame` | marcos y anillos hexagonales | `build` (se ensambla pieza a pieza), `life` (adelgaza y se apaga), barrido |
+| `vfx_lance` | lanza y cintas | `extend` (avanza desde la palma), `fade`, galones de tamaño fijo (`length_m`) |
+| `vfx_hex_grid` | huella en el suelo | rejilla hexagonal con onda que se expande, `fade` |
 
 Color siempre desde una **rampa** (`GradientTexture1D`): la identidad de cada
 personaje es su rampa + su forma + su movimiento, no un tinte.
@@ -112,11 +136,24 @@ centro). Formas: lenguas retorcidas, cuernos, grietas; humo oscuro y brasas
 que flotan. Movimiento: carga que se aprieta, suelta explosiva, cola larga que
 se enfría despacio. Sonido grave con crepitar.
 
-**Nico — «Pulso»** (pendiente de aprobación; no implementado). Energía
-cinética y geométrica: fragmentos nítidos cian-blanco, anillos y hexágonos que
-se construyen, cintas limpias, movimiento rápido y preciso que se detiene en
-seco; sin humo, con destellos cortos. Mismo sistema (PowerFx, rampa propia,
-`RibbonTrail`, `vfx_shockwave`), otra forma y otro ritmo.
+**Nico — «Pulso»** (energía cinética y geométrica, lo opuesto al fuego).
+Paleta azul profundo → azul eléctrico → cian → blanco. Formas: hexágonos que se
+ensamblan, cristales facetados (mallas de Blender), una lanza recta, rejilla.
+Movimiento: rápido y preciso, se detiene en seco; sin humo. Sonido agudo:
+silbido afinado, chasquido eléctrico, vidrio que estalla.
+
+## «Pulso Prismático» — línea de tiempo
+
+| t (s) | fase | qué pasa |
+|---|---|---|
+| 0.00–0.38 | carga | dos marcos hexagonales se ensamblan segmento a segmento delante de la palma y giran en sentidos opuestos; seis cristales orbitan cerrándose; chispas absorbidas |
+| 0.38 | suelta | los marcos se expanden y mueren, hexágono de boca, la lanza prismática sale de la palma (llega en 0.1 s), tres cintas en hélice, rayas rápidas |
+| 0.48 | impacto | a la distancia exacta del rival: tres anillos hexagonales escalonados e inclinados, núcleo que estalla, 24 cristales que se quedan suspendidos, chispas, rejilla en el suelo; señal `impact` |
+| 0.48–1.5 | cola | la lanza se desvanece, la rejilla se apaga |
+
+Daño 16, rompe la guardia (se puede cubrir, pero queda abierto). La Erupción
+hace 22, no se puede bloquear y lanza por los aires, pero tarda 0.8 s en llegar
+y se esquiva o se interrumpe.
 
 ## «Erupción de Brasas» — línea de tiempo
 
@@ -131,9 +168,10 @@ seco; sin humo, con destellos cortos. Mismo sistema (PowerFx, rampa propia,
 ## Laboratorio
 
 `powers/lab/power_lab.tscn` — La Cantera con los luchadores reales; la habilidad
-se repite sola. Teclas: **1-5** ángulos (lateral, tras Ceniza, frontal bajo,
+se repite sola. Teclas: **1-5** ángulos (lateral, tras el lanzador, frontal bajo,
 picado, contrapicado), arrastrar = orbitar, rueda = zoom, **ESPACIO** repetir,
-**Q** calidad, **S** cámara lenta, **A** órbita automática.
+**Q** calidad, **S** cámara lenta, **A** órbita automática, **P** cambiar de
+habilidad (o `POWER=brasa|pulso`).
 
 Capturas automáticas:
 ```
@@ -148,8 +186,15 @@ POWER_CAPTURE=movie ... --write-movie lab.avi   # recorrido completo en vídeo
 python3 powers/tools/gen_vfx_textures.py                       # texturas
 /home/user/bpyenv/bin/python powers/tools/blender_meshes.py -- powers/shared/meshes
 python3 powers/tools/gen_fire_sfx.py powers/ceniza/erupcion_brasas/audio
+python3 powers/tools/gen_pulse_sfx.py powers/nico/pulso_prismatico/audio
 godot --headless --import
-godot --headless -s res://powers/tools/build_erupcion.gd       # escena
+godot --headless -s res://powers/tools/build_erupcion.gd       # escenas
+godot --headless -s res://powers/tools/build_pulso.gd
+```
+
+Combate real con los dos poderes (capturas o vídeo):
+```
+xvfb-run -a godot --rendering-driver opengl3 --fixed-fps 60 -s res://tests/capture.gd -- /carpeta powers
 ```
 
 ## Sin probar todavía
@@ -157,11 +202,13 @@ godot --headless -s res://powers/tools/build_erupcion.gd       # escena
 - **No se ha probado en un teléfono.** Todo se verificó con el renderizador
   Compatibility real, pero por software (llvmpipe); el rendimiento en Android
   no está medido.
-- La habilidad aún no está conectada al combate (ni botón ni daño): solo vive
-  en el laboratorio, como pide la metodología.
+- El equilibrio (ganancia de energía, daño, frecuencia con la que la IA lanza)
+  está ajustado a ojo y con pruebas automáticas, no con partidas reales.
 
 ## Material de revisión
 
 - Vídeo del laboratorio (35 s, 5 ángulos, cámara lenta y órbita):
   `docs/video/poderes-erupcion-brasas.mp4`
 - Rejilla de 5 ángulos × 5 momentos: `docs/capturas/poderes/erupcion_angulos_tiempos.jpg`
+- Los dos poderes en un combate real (6 s): `docs/video/poderes-en-combate.mp4`
+- Capturas: `docs/capturas/poderes/pulso_*.jpg`, `erupcion_combate.jpg`, `boton_poder.jpg`

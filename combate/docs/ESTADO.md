@@ -1,16 +1,33 @@
 # Estado del prototipo
 
-Versión 0.7.0 · 11 de diciembre de 2026
+Versión 0.8.0 · 12 de diciembre de 2026
 
-## En curso — sistema de poderes 3D (habilidad de demostración)
+## Novedades de la 0.8.0 — poderes en el combate
 
-`powers/` (ver `powers/README.md`): base `PowerFx`, shaders propios de fuego, núcleo de
-energía, calima, ondas, suelo calcinado, partículas y humo; estela 3D propia (las estelas de
-partículas no existen en Compatibility); mallas de fuego modeladas en Blender. Habilidad demo
-**«Erupción de Brasas»** de Ceniza como escena independiente con línea de tiempo editable,
-tres niveles de calidad y sonido sintetizado, más un laboratorio (`powers/lab/power_lab.tscn`)
-con cinco ángulos de cámara. Aún no está conectada al combate: espera la aprobación del
-estándar visual. 2451 comprobaciones automáticas, 0 fallos.
+![Pulso Prismático](capturas/poderes/pulso_combate.jpg)
+![Erupción de Brasas](capturas/poderes/erupcion_combate.jpg)
+
+- **Cada personaje tiene su poder**, con identidad propia (no son recoloreados):
+  - **Nico · «Pulso Prismático»**: hexágonos que se ensamblan, cristales que
+    orbitan, lanza prismática recta que llega en una décima de segundo, anillos
+    hexagonales, cristales suspendidos y rejilla en el suelo. Rápido (0.48 s),
+    daño 16, rompe la guardia.
+  - **Ceniza · «Erupción de Brasas»**: torbellino de fuego y erupción a 3.5 m.
+    Lento (0.8 s), daño 22, no se puede bloquear y lanza por los aires.
+- **Barra de energía** bajo la vida (cian Nico, naranja Ceniza): se llena
+  pegando, recibiendo, bloqueando, con paradas y con esquivas. Llena, brilla.
+- **Botón PODER** (tecla O): anillo que se llena con el porcentaje; listo,
+  hexágono brillante. Al lanzar: nombre del poder en pantalla, zoom y vibración;
+  al acertar: sacudida, cámara lenta.
+- **Se puede contrarrestar**: si golpeas al rival mientras carga, el poder se
+  cancela; con la esquiva se evita (y da energía).
+- **La IA** esquiva poderes según la dificultad y usa el suyo cuando lo tiene.
+- Todo vive en `powers/` (ver `powers/README.md`): efectos como escenas
+  independientes, separados de la lógica; `PowerDirector` es el único puente.
+- Laboratorio con las dos habilidades (tecla P). 2564 comprobaciones
+  automáticas, 0 fallos. Vídeo: `docs/video/poderes-en-combate.mp4`.
+- **Sin probar en un teléfono.** Ni el rendimiento de los efectos en Android
+  ni el equilibrio con partidas reales.
 
 ## Novedades de la 0.7.0 — remodelado con las herramientas nuevas
 

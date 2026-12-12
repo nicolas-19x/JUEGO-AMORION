@@ -12,10 +12,19 @@ está puesto en que cada golpe se sienta bien.
 
 ![La Cantera](docs/capturas/cantera.jpg)
 
-**Versión 0.7.0: remodelado con las herramientas nuevas.** Segundo escenario, **La
-Cantera**, con terreno de Terrain3D; **objetos modelados en Blender** (cajas, barriles,
-tinajas, cubos) que se rompen con física **Jolt**; **ondas expansivas de Effekseer**;
-selector de escenario en el menú; tráiler en vídeo. Detalle en [docs/ESTADO.md](docs/ESTADO.md).
+**Versión 0.8.0: poderes.** Cada luchador tiene un poder propio que se carga
+con una barra de energía y se lanza con el botón **PODER**: Nico, el **Pulso
+Prismático** (lanza de energía geométrica, rápida, rompe la guardia); Ceniza,
+la **Erupción de Brasas** (torbellino de fuego, lenta, imparable). Se pueden
+interrumpir y esquivar; la IA también los usa. Sistema en [powers/README.md](powers/README.md),
+detalle en [docs/ESTADO.md](docs/ESTADO.md), vídeo en
+[docs/video/poderes-en-combate.mp4](docs/video/poderes-en-combate.mp4).
+
+![Pulso Prismático](docs/capturas/poderes/pulso_combate.jpg)
+
+Antes, en la 0.7.0: segundo escenario, **La Cantera**, con terreno de Terrain3D;
+**objetos modelados en Blender** que se rompen con física **Jolt**; **ondas
+expansivas de Effekseer**; selector de escenario; tráiler en vídeo.
 
 ![Cajas](docs/capturas/cajas.jpg)
 
@@ -53,11 +62,12 @@ GL Compatibility. **Aún no se ha probado en un teléfono** (ver
 | **DEFENSA** | Mantener: guardia (llena la barra de equilibrio; llena = guardia rota). Tocar justo antes del impacto: parada. |
 | **ESQUIVA** | Con dirección: esquiva hacia allí. Sin dirección: quiebro lateral. Si un golpe te roza, GOLPE se vuelve **CONTRA** (uppercut) y PATADA, patada giratoria. |
 | **REMATE** | Solo aparece si el rival está aturdido: agarre + rodillazo. |
+| **PODER** | El anillo se llena con la barra de energía (pegar, recibir, bloquear, parar, esquivar). Lleno: lanza el poder del personaje. Si te golpean mientras carga, se pierde. |
 
 Las series largas tienen límite natural: cada golpe acorta el aturdimiento del
 rival y al noveno sale despedido. En el menú: **Sangre: Normal / Reducida /
 Apagada**. Teclado: WASD · J golpe · K patada · L defensa · Espacio esquiva ·
-I remate · P pausa.
+I remate · O poder · P pausa.
 
 ## Pruebas y capturas
 

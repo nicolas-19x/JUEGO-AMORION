@@ -4,18 +4,22 @@ extends Node3D
 ## No toca el combate: solo pone poses (start_move / start_reaction).
 ##
 ## Controles: 1-5 ángulos · arrastrar = orbitar · rueda = zoom · ESPACIO repetir
-##            Q calidad · S cámara lenta · A órbita automática
+##            Q calidad · S cámara lenta · A órbita automática · P cambiar habilidad
 ## Variables de entorno (capturas automáticas):
 ##   POWER_CAPTURE=shots  POWER_OUT=<carpeta>   → PNG por ángulo y momento
 ##   POWER_CAPTURE=movie                         → recorrido para --write-movie
 
-const POWER_SCENE := "res://powers/ceniza/erupcion_brasas/erupcion_brasas.tscn"
+## [lanzador, rival, escena] · POWER=brasa|pulso o tecla P para alternar
+const ABILITIES := {
+	"brasa": ["CENIZA", "NICO", "res://powers/ceniza/erupcion_brasas/erupcion_brasas.tscn"],
+	"pulso": ["NICO", "CENIZA", "res://powers/nico/pulso_prismatico/pulso_prismatico.tscn"],
+}
 const Main := preload("res://scripts/main.gd")
 
 ## [nombre, yaw (grados), pitch (grados), distancia, foco z extra]
 const ANGLES := [
 	["Lateral", 90.0, -8.0, 6.2, 0.0],
-	["Tras Ceniza", 22.0, -12.0, 4.4, 0.9],
+	["Tras el lanzador", 22.0, -12.0, 4.4, 0.9],
 	["Frontal bajo", 158.0, 6.0, 3.9, -0.4],
 	["Picado", 125.0, -48.0, 7.5, 0.0],
 	["Contrapicado", 55.0, 12.0, 4.2, -0.6],
@@ -37,7 +41,7 @@ var auto_orbit := false
 var slow := false
 var t := 0.0
 var _cast_t := -1.0
-var _cross_done := false
+var ability := "brasa"
 var _cap_mode := ""
 var _cap_queue: Array = []
 
@@ -49,30 +53,10 @@ func _ready() -> void:
 	arena.build()
 	if OS.get_environment("LAB_NOFOG") != "":
 		arena.env.fog_enabled = false
-	caster = Fighter.new()
-	caster.name = "Ceniza"
-	add_child(caster)
-	caster.setup("CENIZA", Main.FOE_PALETTE, Vector3(0, 0, 1.7), Vector3(0, 0, -1))
-	target = Fighter.new()
-	target.name = "Nico"
-	add_child(target)
-	target.setup("NICO", Main.PLAYER_PALETTE, Vector3(0, 0, -1.8), Vector3(0, 0, 1))
-	caster.opponent = target
-	target.opponent = caster
-	add_child(hand)
-	power = (load(POWER_SCENE) as PackedScene).instantiate()
-	add_child(power)
-	power.anchor = hand
-	power.impact.connect(_on_impact)
-	for np in OS.get_environment("POWER_HIDE").split(",", false):
-		var n := power.get_node_or_null(np)
-		if n is Light3D:
-			n.light_cull_mask = 0
-			n.set_script(null)
-		elif n:
-			n.process_mode = Node.PROCESS_MODE_DISABLED
-			n.scale = Vector3.ONE * 0.0001
-	power.finished.connect(func(): pass)
+	var want := OS.get_environment("POWER")
+	if ABILITIES.has(want):
+		ability = want
+	_load_ability()
 	cam.fov = 55.0
 	cam.current = true
 	add_child(cam)
@@ -101,6 +85,37 @@ func _ready() -> void:
 	_cast()
 
 
+func _load_ability() -> void:
+	for n in [caster, target, power]:
+		if n:
+			n.queue_free()
+	var a: Array = ABILITIES[ability]
+	caster = Fighter.new()
+	caster.name = "Lanzador"
+	add_child(caster)
+	caster.setup(a[0], Main.PLAYER_PALETTE if a[0] == "NICO" else Main.FOE_PALETTE, Vector3(0, 0, 1.7), Vector3(0, 0, -1))
+	target = Fighter.new()
+	target.name = "Rival"
+	add_child(target)
+	target.setup(a[1], Main.PLAYER_PALETTE if a[1] == "NICO" else Main.FOE_PALETTE, Vector3(0, 0, -1.8), Vector3(0, 0, 1))
+	caster.opponent = target
+	target.opponent = caster
+	if hand.get_parent() == null:
+		add_child(hand)
+	power = (load(a[2]) as PackedScene).instantiate()
+	add_child(power)
+	power.anchor = hand
+	power.impact.connect(_on_impact)
+	for np in OS.get_environment("POWER_HIDE").split(",", false):
+		var n := power.get_node_or_null(np)
+		if n is Light3D:
+			n.light_cull_mask = 0
+			n.set_script(null)
+		elif n:
+			n.process_mode = Node.PROCESS_MODE_DISABLED
+			n.scale = Vector3.ONE * 0.0001
+
+
 func _set_angle(i: int) -> void:
 	var a: Array = ANGLES[i]
 	yaw = a[1]
@@ -113,13 +128,15 @@ func _cast() -> void:
 	caster.reset(Vector3(0, 0, 1.7), Vector3(0, 0, -1))
 	target.reset(Vector3(0, 0, -1.8), Vector3(0, 0, 1))
 	_cast_t = 0.0
-	_cross_done = false
 	hand.global_position = caster.rig.points.get("hand_r", caster.global_position + Vector3(0, 1.4, 0))
+	# igual que el combate: el movimiento del cuerpo y el efecto arrancan juntos
+	caster.start_move(power.move_name)
+	power.reach = caster.global_position.distance_to(target.global_position)
 	power.play(caster.global_position, -caster.global_basis.z)
 
 
 func _on_impact(_p: Vector3, _s: float) -> void:
-	target.start_reaction("launch", caster, 1.0, 1.0)
+	target.start_reaction(power.react if power.react != "" else "stagger", caster, 1.0, 1.0, power.push)
 
 
 func _physics_process(delta: float) -> void:
@@ -131,10 +148,6 @@ func _process(delta: float) -> void:
 	t += delta
 	if _cast_t >= 0.0:
 		_cast_t += delta
-		# el directo de Ceniza llega a su extensión justo al soltar (0.15 s de golpe)
-		if not _cross_done and _cast_t >= power.RELEASE_T - 0.15:
-			_cross_done = true
-			caster.start_move("cross")
 		if _cast_t > 4.2 and _cap_mode != "movie":
 			_cast()
 	hand.global_position = caster.rig.points.get("hand_r", hand.global_position)
@@ -144,8 +157,8 @@ func _process(delta: float) -> void:
 	var b := Basis.from_euler(Vector3(deg_to_rad(pitch), deg_to_rad(yaw), 0))
 	cam.global_position = focus + b * Vector3(0, 0, dist)
 	cam.look_at(focus, Vector3.UP)
-	hud.text = "LABORATORIO DE PODERES · Ceniza · «Erupción de Brasas»\n%s · calidad %s%s\n1-5 ángulo · arrastrar orbita · ESPACIO repetir · Q calidad · S lento · A órbita" % [
-		_angle_name(), ["baja", "media", "alta"][PowerFx.quality], (" · x%.2f" % Engine.time_scale) if slow else ""]
+	hud.text = "LABORATORIO DE PODERES · %s · «%s»\n%s · calidad %s%s\n1-5 ángulo · arrastrar orbita · ESPACIO repetir · Q calidad · S lento · A órbita · P habilidad" % [
+		caster.display_name, power.title.capitalize(), _angle_name(), ["baja", "media", "alta"][PowerFx.quality], (" · x%.2f" % Engine.time_scale) if slow else ""]
 	if _cap_mode == "shots":
 		_capture_step()
 	elif _cap_mode == "movie":
@@ -218,6 +231,10 @@ func _unhandled_input(e: InputEvent) -> void:
 				Engine.time_scale = 0.25 if slow else 1.0
 			KEY_A:
 				auto_orbit = not auto_orbit
+			KEY_P:
+				ability = "pulso" if ability == "brasa" else "brasa"
+				_load_ability()
+				_cast.call_deferred()
 	elif e is InputEventMouseButton:
 		if e.button_index == MOUSE_BUTTON_LEFT:
 			_drag = e.pressed

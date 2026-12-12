@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://powers/shared/shaders/vfx_hex_frame.gdshader" id="1_6rooa"]
+[ext_resource type="Texture2D" path="res://powers/nico/pulso_ramp.tres" id="2_k77pd"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_6rooa")
+shader_parameter/ramp = ExtResource("2_k77pd")
+shader_parameter/build = null
+shader_parameter/life = null
+shader_parameter/intensity = 1.9000000000000001
+shader_parameter/segments = 18.0
+shader_parameter/gap = 0.18
+shader_parameter/scan_speed = null

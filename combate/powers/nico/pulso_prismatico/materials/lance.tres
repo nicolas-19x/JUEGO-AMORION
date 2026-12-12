@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://powers/shared/shaders/vfx_lance.gdshader" id="1_wol4y"]
+[ext_resource type="Texture2D" path="res://powers/nico/pulso_ramp.tres" id="2_jes4u"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_wol4y")
+shader_parameter/ramp = ExtResource("2_jes4u")
+shader_parameter/extend = 0.0
+shader_parameter/fade = null
+shader_parameter/intensity = 2.2
+shader_parameter/chevrons = null
+shader_parameter/speed = null
+shader_parameter/length_m = null

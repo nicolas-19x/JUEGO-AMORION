@@ -582,6 +582,9 @@ static func all() -> Dictionary:
 		"hold": true,
 	}
 
+	# poses de lanzamiento de los poderes (powers/core/power_moves.gd)
+	PowerMoves.add_to(m)
+
 	for k in m.keys():
 		m[k]["name"] = k
 		if m[k].kind == "react":
